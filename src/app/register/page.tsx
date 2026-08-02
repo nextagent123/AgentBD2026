@@ -3,6 +3,8 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import { useTranslation } from '@/i18n/LanguageContext';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -21,12 +23,13 @@ import {
   InputOTPSeparator,
 } from '@/components/ui/input-otp';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Target, User, Mail, ShieldCheck, ArrowLeft, Loader2, CheckCircle2 } from 'lucide-react';
+import { User, Mail, ShieldCheck, ArrowLeft, Loader2, CheckCircle2 } from 'lucide-react';
 
 type Step = 'details' | 'otp' | 'success';
 
 export default function RegisterPage() {
   const router = useRouter();
+  const { t } = useTranslation();
   const [step, setStep] = useState<Step>('details');
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -41,7 +44,6 @@ export default function RegisterPage() {
     setLoading(true);
 
     try {
-      // Step 1: Register the user
       const registerRes = await fetch('/api/auth/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -51,12 +53,11 @@ export default function RegisterPage() {
       const registerData = await registerRes.json();
 
       if (!registerRes.ok) {
-        setError(registerData.message || 'Registration failed');
+        setError(registerData.message || t('auth.registrationFailed'));
         setLoading(false);
         return;
       }
 
-      // Step 2: Send OTP
       const otpRes = await fetch('/api/auth/send-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -67,14 +68,13 @@ export default function RegisterPage() {
 
       if (otpRes.ok) {
         setStep('otp');
-        setMessage('Account created! A verification code has been sent to your email.');
+        setMessage(t('auth.accountCreated'));
       } else {
-        // Registration succeeded but OTP failed - still move to OTP step
         setStep('otp');
-        setError(otpData.error || 'Failed to send code. Try resending.');
+        setError(otpData.error || t('auth.failedSendOtp'));
       }
     } catch (_e) {
-      setError('Something went wrong. Please try again.');
+      setError(t('auth.somethingWrong'));
     } finally {
       setLoading(false);
     }
@@ -83,7 +83,7 @@ export default function RegisterPage() {
   const handleVerifyOTP = async (e: React.FormEvent) => {
     e.preventDefault();
     if (otp.length < 6) {
-      setError('Please enter the full 6-digit code');
+      setError(t('auth.enterFullCode'));
       return;
     }
     setError('');
@@ -101,7 +101,6 @@ export default function RegisterPage() {
 
       if (res.ok && data.success) {
         setStep('success');
-        // Redirect after a short delay
         setTimeout(() => {
           const user = data.user;
           if (user.role === 'ADMIN') {
@@ -111,10 +110,10 @@ export default function RegisterPage() {
           }
         }, 2000);
       } else {
-        setError(data.error || 'Invalid verification code');
+        setError(data.error || t('auth.invalidCode'));
       }
     } catch (_e) {
-      setError('Verification failed. Please try again.');
+      setError(t('auth.verificationFailed'));
     } finally {
       setLoading(false);
     }
@@ -133,12 +132,12 @@ export default function RegisterPage() {
       });
 
       if (res.ok) {
-        setMessage('A new verification code has been sent.');
+        setMessage(t('auth.newCodeSent'));
       } else {
-        setError('Failed to resend code. Please try again.');
+        setError(t('auth.failedResend'));
       }
     } catch (_e) {
-      setError('Failed to resend code.');
+      setError(t('auth.failedResend'));
     } finally {
       setLoading(false);
     }
@@ -147,14 +146,17 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-muted/30 to-background p-4">
       <div className="w-full max-w-md space-y-6">
+        {/* Language Switcher */}
+        <div className="flex justify-end">
+          <LanguageSwitcher variant="full" />
+        </div>
+
         {/* Logo */}
         <div className="text-center space-y-2">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-primary shadow-lg shadow-primary/25">
-            <Target className="h-7 w-7 text-primary-foreground" />
-          </div>
-          <h1 className="text-2xl font-bold tracking-tight">Refferq</h1>
+          <img src="/images/app-icon.png" alt={t('brand.name')} className="mx-auto h-14 w-14 rounded-2xl shadow-lg" />
+          <h1 className="text-2xl font-bold tracking-tight">{t('brand.name')}</h1>
           <p className="text-sm text-muted-foreground">
-            Affiliate Marketing Platform
+            {t('brand.tagline')}
           </p>
         </div>
 
@@ -163,9 +165,9 @@ export default function RegisterPage() {
           {step === 'details' && (
             <>
               <CardHeader className="text-center pb-4">
-                <CardTitle className="text-xl">Create your account</CardTitle>
+                <CardTitle className="text-xl">{t('auth.createYourAccount')}</CardTitle>
                 <CardDescription>
-                  Join as an affiliate partner and start earning
+                  {t('auth.joinAsAffiliate')}
                 </CardDescription>
               </CardHeader>
               <form onSubmit={handleRegister}>
@@ -176,13 +178,13 @@ export default function RegisterPage() {
                     </Alert>
                   )}
                   <div className="space-y-2">
-                    <Label htmlFor="name">Full Name</Label>
+                    <Label htmlFor="name">{t('auth.fullName')}</Label>
                     <div className="relative">
                       <User className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="name"
                         type="text"
-                        placeholder="Your name"
+                        placeholder={t('auth.namePlaceholder')}
                         value={name}
                         onChange={(e) => setName(e.target.value)}
                         className="pl-10"
@@ -193,13 +195,13 @@ export default function RegisterPage() {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label htmlFor="email">Email address</Label>
+                    <Label htmlFor="email">{t('auth.email')}</Label>
                     <div className="relative">
                       <Mail className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                       <Input
                         id="email"
                         type="email"
-                        placeholder="you@example.com"
+                        placeholder={t('auth.emailPlaceholder')}
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         className="pl-10"
@@ -219,7 +221,7 @@ export default function RegisterPage() {
                     {loading ? (
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     ) : null}
-                    {loading ? 'Creating account...' : 'Create Account'}
+                    {loading ? t('auth.creatingAccount') : t('auth.createAccount')}
                   </Button>
                 </CardFooter>
               </form>
@@ -232,9 +234,9 @@ export default function RegisterPage() {
                 <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
                   <ShieldCheck className="h-6 w-6 text-primary" />
                 </div>
-                <CardTitle className="text-xl">Verify your email</CardTitle>
+                <CardTitle className="text-xl">{t('auth.verifyEmail')}</CardTitle>
                 <CardDescription>
-                  Enter the 6-digit code sent to <span className="font-medium text-foreground">{email}</span>
+                  {t('auth.enterOtpTo')} <span className="font-medium text-foreground">{email}</span>
                 </CardDescription>
               </CardHeader>
               <form onSubmit={handleVerifyOTP}>
@@ -281,7 +283,7 @@ export default function RegisterPage() {
                     ) : (
                       <ShieldCheck className="mr-2 h-4 w-4" />
                     )}
-                    {loading ? 'Verifying...' : 'Verify & Continue'}
+                    {loading ? t('auth.verifying') : t('auth.verifyAndContinue')}
                   </Button>
                   <div className="flex items-center justify-between w-full">
                     <Button
@@ -296,7 +298,7 @@ export default function RegisterPage() {
                       }}
                     >
                       <ArrowLeft className="mr-1 h-3 w-3" />
-                      Back
+                      {t('common.back')}
                     </Button>
                     <Button
                       type="button"
@@ -305,7 +307,7 @@ export default function RegisterPage() {
                       onClick={handleResendOTP}
                       disabled={loading}
                     >
-                      Resend code
+                      {t('auth.resendCode')}
                     </Button>
                   </div>
                 </CardFooter>
@@ -320,9 +322,9 @@ export default function RegisterPage() {
                   <CheckCircle2 className="h-8 w-8 text-emerald-600" />
                 </div>
                 <div>
-                  <h3 className="text-lg font-semibold">Welcome aboard, {name}!</h3>
+                  <h3 className="text-lg font-semibold">{t('auth.welcomeAboard', { name })}</h3>
                   <p className="text-sm text-muted-foreground mt-1">
-                    Your account has been created. Redirecting to your dashboard...
+                    {t('auth.accountCreatedRedirecting')}
                   </p>
                 </div>
                 <div className="flex justify-center">
@@ -336,9 +338,9 @@ export default function RegisterPage() {
         {/* Footer */}
         {step !== 'success' && (
           <p className="text-center text-sm text-muted-foreground">
-            Already have an account?{' '}
+            {t('auth.hasAccount')}{' '}
             <Link href="/login" className="font-medium text-primary hover:underline">
-              Sign in
+              {t('auth.login')}
             </Link>
           </p>
         )}

@@ -1,12 +1,12 @@
 {
-  "name": "refferq",
+  "name": "nextagent",
   "version": "1.1.0",
-  "description": "Open-source affiliate marketing platform with comprehensive tracking, commission management, and payout automation. Built with Next.js, TypeScript, and PostgreSQL.",
-  "author": "Refferq Team <hello@refferq.com>",
+  "description": "Affiliate marketing platform with comprehensive tracking, commission management, and payout automation. Built with Next.js, TypeScript, and PostgreSQL.",
+  "author": "Next Agent Team <support@nextagent.vn>",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/refferq/refferq.git"
+    "url": "https://github.com/nextagent123/AgentBD2026.git"
   },
   "keywords": [
     "affiliate",
@@ -20,9 +20,9 @@
     "postgresql",
     "prisma"
   ],
-  "homepage": "https://github.com/refferq/refferq#readme",
+  "homepage": "https://github.com/nextagent123/AgentBD2026#readme",
   "bugs": {
-    "url": "https://github.com/refferq/refferq/issues"
+    "url": "https://github.com/nextagent123/AgentBD2026/issues"
   },
   "scripts": {
     "dev": "next dev",

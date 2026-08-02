@@ -1,11 +1,19 @@
 import React from 'react';
 import { Toaster } from '@/components/ui/sonner';
+import { Providers } from '@/components/Providers';
 import { db } from '@/lib/prisma';
 import './globals.css';
 
 export const metadata = {
-  title: 'Refferq - Modern Affiliate Marketing Platform',
+  title: 'Next Agent - Affiliate Marketing Platform',
   description: 'Next-generation affiliate marketing platform with comprehensive tracking, commission management, and payout automation.',
+  icons: {
+    icon: [
+      { url: '/favicon-32x32.png', sizes: '32x32', type: 'image/png' },
+      { url: '/favicon-48x48.png', sizes: '48x48', type: 'image/png' },
+    ],
+    apple: '/apple-touch-icon.png',
+  },
 };
 
 export default async function RootLayout({
@@ -34,8 +42,10 @@ export default async function RootLayout({
         <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
       </head>
       <body className="font-sans antialiased" style={dynamicStyles}>
-        {children}
-        <Toaster />
+        <Providers>
+          {children}
+          <Toaster />
+        </Providers>
       </body>
     </html>
   );

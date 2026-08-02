@@ -1,11 +1,7 @@
-# Refferq - Open Source Affiliate Platform
-# https://app.refferq.com/
+# Next Agent - Affiliate Marketing Platform
 
 User-agent: *
 Allow: /
-Allow: /features.html
-Allow: /pricing.html
-Allow: /docs.html
 
 # Disallow admin and user areas
 Disallow: /admin/
@@ -20,9 +16,6 @@ Disallow: /verify-otp
 # Disallow private user data
 Disallow: /profile/
 Disallow: /settings/
-
-# Sitemap
-Sitemap: https://app.refferq.com/sitemap.xml
 
 # Crawl-delay for respectful crawling
 Crawl-delay: 5

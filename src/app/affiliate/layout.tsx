@@ -3,6 +3,8 @@
 import React, { useEffect, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
+import { useTranslation } from '@/i18n/LanguageContext';
+import { LanguageSwitcher } from '@/components/LanguageSwitcher';
 import {
   SidebarProvider,
   Sidebar,
@@ -49,22 +51,11 @@ interface BrandSettings {
   brandTextColor?: string;
 }
 
-const mainNavItems = [
-  { title: 'Dashboard', url: '/affiliate', icon: LayoutDashboard },
-  { title: 'Referrals', url: '/affiliate/referrals', icon: Users },
-  { title: 'Payouts', url: '/affiliate/payouts', icon: Wallet },
-  { title: 'Resources', url: '/affiliate/resources', icon: BookOpen },
-  { title: 'Reports', url: '/affiliate/reports', icon: BarChart3, badge: 'BETA' },
-];
-
-const accountNavItems = [
-  { title: 'Settings', url: '/affiliate/settings', icon: Settings },
-];
-
 function AffiliateSidebar({ brand }: { brand: BrandSettings }) {
   const pathname = usePathname();
   const router = useRouter();
   const { user, logout } = useAuth();
+  const { t } = useTranslation();
 
   const isActive = (url: string) => {
     if (url === '/affiliate') return pathname === '/affiliate';
@@ -72,7 +63,19 @@ function AffiliateSidebar({ brand }: { brand: BrandSettings }) {
   };
 
   const accentColor = brand.brandButtonColor || '#059669';
-  const brandName = brand.companyName || 'Refferq';
+  const brandName = brand.companyName || t('brand.name');
+
+  const mainNavItems = [
+    { title: t('nav.dashboard'), url: '/affiliate', icon: LayoutDashboard },
+    { title: t('nav.referrals'), url: '/affiliate/referrals', icon: Users },
+    { title: t('nav.payouts'), url: '/affiliate/payouts', icon: Wallet },
+    { title: t('nav.resources'), url: '/affiliate/resources', icon: BookOpen },
+    { title: t('nav.reports'), url: '/affiliate/reports', icon: BarChart3, badge: 'BETA' },
+  ];
+
+  const accountNavItems = [
+    { title: t('nav.settings'), url: '/affiliate/settings', icon: Settings },
+  ];
 
   return (
     <Sidebar variant="inset">
@@ -83,13 +86,11 @@ function AffiliateSidebar({ brand }: { brand: BrandSettings }) {
               {brand.companyLogo ? (
                 <img src={brand.companyLogo} alt={brandName} className="h-10 w-10 rounded-xl object-contain" />
               ) : (
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl text-white shadow-sm" style={{ backgroundColor: accentColor }}>
-                  <span className="text-lg font-bold">{brandName.charAt(0)}</span>
-                </div>
+                <img src="/images/app-icon.png" alt={brandName} className="h-10 w-10 rounded-xl shadow-sm" />
               )}
               <div className="flex flex-col">
                 <span className="text-sm font-bold">{brandName}</span>
-                <span className="text-xs text-muted-foreground">Affiliate Portal</span>
+                <span className="text-xs text-muted-foreground">{t('nav.affiliatePortal')}</span>
               </div>
             </div>
           </SidebarMenuItem>
@@ -98,11 +99,11 @@ function AffiliateSidebar({ brand }: { brand: BrandSettings }) {
 
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Main Menu</SidebarGroupLabel>
+          <SidebarGroupLabel>{t('nav.mainMenu')}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {mainNavItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={item.url}>
                   <SidebarMenuButton
                     isActive={isActive(item.url)}
                     onClick={() => router.push(item.url)}
@@ -123,11 +124,11 @@ function AffiliateSidebar({ brand }: { brand: BrandSettings }) {
         </SidebarGroup>
 
         <SidebarGroup>
-          <SidebarGroupLabel>Account</SidebarGroupLabel>
+          <SidebarGroupLabel>{t('nav.account')}</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
               {accountNavItems.map((item) => (
-                <SidebarMenuItem key={item.title}>
+                <SidebarMenuItem key={item.url}>
                   <SidebarMenuButton
                     isActive={isActive(item.url)}
                     onClick={() => router.push(item.url)}
@@ -172,12 +173,12 @@ function AffiliateSidebar({ brand }: { brand: BrandSettings }) {
               >
                 <DropdownMenuItem onClick={() => router.push('/affiliate/settings')}>
                   <Settings className="mr-2 h-4 w-4" />
-                  Settings
+                  {t('nav.settings')}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem onClick={() => logout()} className="text-destructive">
                   <LogOut className="mr-2 h-4 w-4" />
-                  Log out
+                  {t('auth.logout')}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -192,6 +193,7 @@ function AffiliateSidebar({ brand }: { brand: BrandSettings }) {
 
 export default function AffiliateLayout({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
+  const { t } = useTranslation();
   const [brand, setBrand] = useState<BrandSettings>({});
 
   useEffect(() => {
@@ -211,7 +213,7 @@ export default function AffiliateLayout({ children }: { children: React.ReactNod
             <div className="absolute inset-0 rounded-full border-4 border-muted" />
             <div className="absolute inset-0 animate-spin rounded-full border-4 border-transparent" style={{ borderTopColor: brand.brandButtonColor || '#059669' }} />
           </div>
-          <p className="mt-4 text-sm text-muted-foreground">Loading your dashboard...</p>
+          <p className="mt-4 text-sm text-muted-foreground">{t('dashboard.loadingDashboard')}</p>
         </div>
       </div>
     );
@@ -224,10 +226,10 @@ export default function AffiliateLayout({ children }: { children: React.ReactNod
           <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-destructive/10">
             <span className="text-3xl">🔒</span>
           </div>
-          <h1 className="text-xl font-bold">Access Denied</h1>
-          <p className="text-sm text-muted-foreground">Affiliate account required to access this page</p>
+          <h1 className="text-xl font-bold">{t('auth.accessDenied')}</h1>
+          <p className="text-sm text-muted-foreground">{t('auth.affiliateRequired')}</p>
           <Button asChild>
-            <a href="/login">Go to Login</a>
+            <a href="/login">{t('auth.goToLogin')}</a>
           </Button>
         </div>
       </div>
@@ -244,10 +246,11 @@ export default function AffiliateLayout({ children }: { children: React.ReactNod
           <div className="flex flex-1 items-center justify-between">
             <div>
               <p className="text-sm text-muted-foreground">
-                Welcome back, {user.name?.split(' ')[0]}
+                {t('greeting.welcomeBack')}, {user.name?.split(' ')[0]}
               </p>
             </div>
             <div className="flex items-center gap-2">
+              <LanguageSwitcher />
               <Button variant="ghost" size="icon" className="relative">
                 <Bell className="h-4 w-4" />
               </Button>

@@ -81,21 +81,21 @@ export async function POST(request: NextRequest) {
         </p>
       </div>
       <div class="footer">
-        <p>This report was sent from Refferq by ${user.name} (${user.email})</p>
-        <p>© ${new Date().getFullYear()} Refferq. All rights reserved.</p>
+        <p>This report was sent from Next Agent by ${user.name} (${user.email})</p>
+        <p>© ${new Date().getFullYear()} Next Agent. All rights reserved.</p>
       </div>
     </body>
     </html>
     `;
 
     // Send to all recipients
-    const fromEmail = process.env.RESEND_FROM_EMAIL || 'Refferq <noreply@refferq.com>';
+    const fromEmail = process.env.RESEND_FROM_EMAIL || 'Next Agent <noreply@nextagent.vn>';
     const results = await Promise.allSettled(
       recipients.map((email: string) =>
         resend.emails.send({
           from: fromEmail,
           to: email.trim(),
-          subject: `[Refferq] ${reportData.type || 'Report'} — ${reportDate}`,
+          subject: `[Next Agent] ${reportData.type || 'Report'} — ${reportDate}`,
           html,
         })
       )
