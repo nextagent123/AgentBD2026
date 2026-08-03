@@ -2,7 +2,7 @@
   "version": 2,
   "name": "nextagent",
   "framework": "nextjs",
-  "buildCommand": "npx prisma generate && npx prisma db push && next build",
+  "buildCommand": "npx prisma generate && (npx prisma db push || echo 'db push skipped') && next build",
   "installCommand": "npm install",
   "devCommand": "npm run dev",
   "regions": ["iad1"],
