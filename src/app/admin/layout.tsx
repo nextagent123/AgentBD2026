@@ -50,6 +50,7 @@ import {
   FileText,
   UsersRound,
   Layers,
+  BookOpen,
 } from 'lucide-react';
 
 function AdminSidebar() {
@@ -85,6 +86,7 @@ function AdminSidebar() {
     { title: t('nav.reports'), url: '/admin/reports', icon: BarChart3 },
     { title: t('nav.apiKeys'), url: '/admin/api-keys', icon: KeyRound },
     { title: t('nav.apiAnalytics'), url: '/admin/api-analytics', icon: Activity },
+    { title: t('nav.docs'), url: '/admin/docs', icon: BookOpen },
   ];
 
   return (
