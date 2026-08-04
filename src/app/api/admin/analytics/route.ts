@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAdminUser } from '@/lib/admin-auth';
+import { DEMO_ANALYTICS } from '@/lib/demo-data';
 
 
 export async function GET(request: NextRequest) {
@@ -12,6 +13,10 @@ export async function GET(request: NextRequest) {
         { error: 'Admin access required' },
         { status: 403 }
       );
+    }
+
+    if (process.env.DEMO_MODE === 'true') {
+      return NextResponse.json(DEMO_ANALYTICS);
     }
 
     // Get date range from query params (default to last 30 days)

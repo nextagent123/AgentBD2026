@@ -22,6 +22,10 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    if (process.env.DEMO_MODE === 'true') {
+      return NextResponse.json({ success: true, transactions: [] });
+    }
+
     // Get query parameters
     const { searchParams } = new URL(request.url);
     const referralId = searchParams.get('referralId');

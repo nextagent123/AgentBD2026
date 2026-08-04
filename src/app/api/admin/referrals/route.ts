@@ -21,6 +21,11 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    if (process.env.DEMO_MODE === 'true') {
+      const { DEMO_REFERRALS } = await import('@/lib/demo-data');
+      return NextResponse.json({ success: true, referrals: DEMO_REFERRALS });
+    }
+
     // Get all referrals with affiliate information
     const referrals = await prisma.referral.findMany({
       include: {

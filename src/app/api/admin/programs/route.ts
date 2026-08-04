@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAdminUser } from '@/lib/admin-auth';
+import { DEMO_PROGRAMS } from '@/lib/demo-data';
 
 async function verifyAdmin(request: NextRequest) {
   try {
@@ -18,6 +19,10 @@ export async function GET(request: NextRequest) {
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   try {
+    if (process.env.DEMO_MODE === 'true') {
+      return NextResponse.json({ success: true, programs: DEMO_PROGRAMS });
+    }
+
     const programs = await prisma.program.findMany({
       orderBy: { createdAt: 'desc' },
     });

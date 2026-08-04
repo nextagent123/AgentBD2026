@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getAdminUser } from '@/lib/admin-auth';
+import { DEMO_AFFILIATES } from '@/lib/demo-data';
 
 export async function GET(request: NextRequest) {
   try {
@@ -11,6 +12,10 @@ export async function GET(request: NextRequest) {
         { error: 'Access denied. Admin role required.' },
         { status: 403 }
       );
+    }
+
+    if (process.env.DEMO_MODE === 'true') {
+      return NextResponse.json({ success: true, affiliates: DEMO_AFFILIATES, currencySymbol: '₫' });
     }
 
     // Fetch all affiliates with their user info and counts
