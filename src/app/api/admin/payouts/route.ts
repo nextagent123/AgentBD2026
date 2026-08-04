@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { getAdminUser } from '@/lib/admin-auth';
 import { logAuditAction } from '@/lib/audit';
 
 
@@ -13,12 +14,7 @@ interface JWTPayload {
 // Helper: Verify admin auth from DB (middleware already checked role, but we double check status)
 async function verifyAdmin(request: NextRequest) {
   try {
-    const userId = request.headers.get('x-user-id');
-    if (!userId) return { error: 'Unauthorized', status: 401 };
-
-    const user = await prisma.user.findUnique({
-      where: { id: userId }
-    });
+    const user = await getAdminUser(request);
 
     if (!user || user.role !== 'ADMIN' || user.status !== 'ACTIVE') {
       return { error: 'Forbidden', status: 403 };

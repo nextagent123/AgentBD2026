@@ -8,6 +8,20 @@ const JWT_SECRET = new TextEncoder().encode(
 
 export async function GET(request: NextRequest) {
   try {
+    // Demo/UAT mode: return mock admin user
+    if (process.env.DEMO_MODE === 'true') {
+      return NextResponse.json({
+        user: {
+          id: 'demo-admin',
+          email: 'admin@nextagent.demo',
+          name: 'Demo Admin',
+          role: 'ADMIN',
+          hasAffiliate: false,
+          profilePicture: null,
+        }
+      });
+    }
+
     let userId = request.headers.get('x-user-id');
 
     if (!userId) {

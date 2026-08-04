@@ -1,12 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { getAdminUser } from '@/lib/admin-auth';
 import { resend } from '@/lib/email';
 
 async function verifyAdmin(request: NextRequest) {
   try {
-    const userId = request.headers.get('x-user-id');
-    if (!userId) return null;
-    const user = await prisma.user.findUnique({ where: { id: userId } });
+    const user = await getAdminUser(request);
     if (!user || user.role !== 'ADMIN') return null;
     return user;
   } catch (_e) {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { getAdminUser } from '@/lib/admin-auth';
 import crypto from 'crypto';
 import { AVAILABLE_EVENTS, triggerWebhook, type WebhookEventType } from '@/lib/webhooks';
 
@@ -67,11 +68,7 @@ function validateWebhookUrl(urlString: string): { valid: boolean; error?: string
 // Helper: Verify admin auth
 async function verifyAdminAuth(request: NextRequest) {
   try {
-    const userId = request.headers.get('x-user-id')!;
-    
-    const user = await prisma.user.findUnique({
-      where: { id: userId }
-    });
+    const user = await getAdminUser(request);
 
     if (!user || user.role !== 'ADMIN') {
       return { error: 'Admin access required', status: 403 };

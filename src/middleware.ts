@@ -9,6 +9,14 @@ const JWT_SECRET = new TextEncoder().encode(
 export async function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
+    // Demo/UAT mode: bypass all auth
+    if (process.env.DEMO_MODE === 'true') {
+        const response = NextResponse.next();
+        response.headers.set('x-user-id', 'demo-admin');
+        response.headers.set('x-user-role', 'ADMIN');
+        return response;
+    }
+
     // 1. Define protected routes
     const isAdminRoute = pathname.startsWith('/api/admin') || pathname.startsWith('/admin');
     const isAffiliateRoute = pathname.startsWith('/api/affiliate') || pathname.startsWith('/affiliate');

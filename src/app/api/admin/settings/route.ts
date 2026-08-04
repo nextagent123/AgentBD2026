@@ -2,15 +2,12 @@ import { NextRequest, NextResponse } from 'next/server';
 import { revalidateTag } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { logAuditAction } from '@/lib/audit';
+import { getAdminUser } from '@/lib/admin-auth';
 
 
 export async function GET(request: NextRequest) {
   try {
-    const userId = request.headers.get('x-user-id')!;
-
-    const user = await prisma.user.findUnique({
-      where: { id: userId }
-    });
+    const user = await getAdminUser(request);
 
     if (!user || user.role !== 'ADMIN') {
       return NextResponse.json(
@@ -74,11 +71,7 @@ export async function GET(request: NextRequest) {
 
 export async function PUT(request: NextRequest) {
   try {
-    const userId = request.headers.get('x-user-id')!;
-
-    const user = await prisma.user.findUnique({
-      where: { id: userId }
-    });
+    const user = await getAdminUser(request);
 
     if (!user || user.role !== 'ADMIN') {
       return NextResponse.json(
@@ -154,11 +147,7 @@ export async function PUT(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const userId = request.headers.get('x-user-id')!;
-
-    const user = await prisma.user.findUnique({
-      where: { id: userId }
-    });
+    const user = await getAdminUser(request);
 
     if (!user || user.role !== 'ADMIN') {
       return NextResponse.json(

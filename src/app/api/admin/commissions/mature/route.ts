@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { getAdminUser } from '@/lib/admin-auth';
 import { logAuditAction } from '@/lib/audit';
 
 /**
@@ -16,7 +17,7 @@ export async function POST(request: NextRequest) {
     try {
         // Auth check — must be admin or cron secret
         const cronSecret = request.headers.get('x-cron-secret');
-        const userId = request.headers.get('x-user-id');
+        let userId = request.headers.get('x-user-id');
 
         let isAuthorized = false;
 
@@ -25,11 +26,16 @@ export async function POST(request: NextRequest) {
             isAuthorized = true;
         }
 
-        // Method 2: Admin user
-        if (!isAuthorized && userId) {
-            const user = await prisma.user.findUnique({ where: { id: userId } });
-            if (user?.role === 'ADMIN' && user?.status === 'ACTIVE') {
-                isAuthorized = true;
+        // Method 2: Admin user (supports DEMO_MODE via getAdminUser)
+        if (!isAuthorized) {
+            try {
+                const user = await getAdminUser(request);
+                if (user?.role === 'ADMIN' && user?.status === 'ACTIVE') {
+                    isAuthorized = true;
+                    userId = user.id;
+                }
+            } catch (_e) {
+                // No valid admin user
             }
         }
 
