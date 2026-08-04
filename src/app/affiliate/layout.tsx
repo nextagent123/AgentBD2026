@@ -41,6 +41,7 @@ import {
   LogOut,
   ChevronsUpDown,
   Bell,
+  Megaphone,
 } from 'lucide-react';
 
 interface BrandSettings {
@@ -67,6 +68,7 @@ function AffiliateSidebar({ brand }: { brand: BrandSettings }) {
 
   const mainNavItems = [
     { title: t('nav.dashboard'), url: '/affiliate', icon: LayoutDashboard },
+    { title: t('nav.campaigns'), url: '/affiliate/campaigns', icon: Megaphone },
     { title: t('nav.referrals'), url: '/affiliate/referrals', icon: Users },
     { title: t('nav.payouts'), url: '/affiliate/payouts', icon: Wallet },
     { title: t('nav.resources'), url: '/affiliate/resources', icon: BookOpen },

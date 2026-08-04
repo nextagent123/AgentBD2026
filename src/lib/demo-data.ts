@@ -484,3 +484,18 @@ export const DEMO_EMPTY_LIST = {
   page: 1,
   limit: 10,
 };
+
+export const DEMO_AFFILIATE_CAMPAIGNS = DEMO_PROGRAMS.map((prog, i) => ({
+  ...prog,
+  category: prog.commissionType === 'PERCENTAGE' ? 'Vay tín chấp' : i < 2 ? 'Tài khoản ngân hàng' : 'Thẻ tín dụng',
+  totalAffiliates: [156, 89, 124, 67, 203, 45, 178, 95][i] || 50,
+  totalLeads: [8420, 3200, 5600, 2100, 7800, 1500, 4300, 6100][i] || 1000,
+  conversionRate: [64.2, 72.1, 58.5, 41.3, 78.9, 35.6, 61.8, 55.2][i] || 50,
+  enrolled: [true, false, true, false, true, false, false, true][i],
+  requirements: prog.commissionType === 'PERCENTAGE'
+    ? 'Khách hàng cần CCCD/CMND, thu nhập tối thiểu 5 triệu/tháng'
+    : 'Khách hàng cần CCCD/CMND, SĐT chính chủ, xác thực eKYC',
+  highlights: prog.commissionType === 'PERCENTAGE'
+    ? ['Hoa hồng theo % giải ngân', 'Duyệt hồ sơ trong 24h', 'Thanh toán hàng tháng']
+    : ['Hoa hồng cố định mỗi đơn', prog.autoApprove ? 'Tự động duyệt' : 'Duyệt trong 48h', `Cookie ${prog.cookieDuration} ngày`],
+}));
