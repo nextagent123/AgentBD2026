@@ -91,7 +91,7 @@ export default function PartnersPage() {
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [selectedPartners, setSelectedPartners] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
-  const [currencySymbol, setCurrencySymbol] = useState('₹');
+  const [currencySymbol, setCurrencySymbol] = useState('₫');
   const [sortField, setSortField] = useState<keyof Partner>('createdAt');
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc'>('desc');
 
@@ -145,7 +145,7 @@ export default function PartnersPage() {
           groupName: '',
         }));
         setPartners(formattedPartners);
-        setCurrencySymbol(data.currencySymbol || '₹');
+        setCurrencySymbol(data.currencySymbol || '₫');
       }
     } catch (error) {
       console.error('Failed to fetch partners:', error);
@@ -268,7 +268,7 @@ export default function PartnersPage() {
         [
           `"${p.name}"`, p.email, p.referralCode, p.status,
           new Date(p.createdAt).toLocaleDateString(), p.clicks, p.leads,
-          p.customers, (p.revenue / 100).toFixed(2), (p.earnings / 100).toFixed(2),
+          p.customers, (p.revenue / 100).toLocaleString('vi-VN'), (p.earnings / 100).toLocaleString('vi-VN'),
         ].join(',')
       ),
     ].join('\n');
@@ -533,10 +533,10 @@ export default function PartnersPage() {
                       <TableCell>{partner.leads}</TableCell>
                       <TableCell>{partner.customers}</TableCell>
                       <TableCell className="text-right font-medium">
-                        {currencySymbol}{(partner.revenue / 100).toFixed(2)}
+                        {currencySymbol}{(partner.revenue / 100).toLocaleString('vi-VN')}
                       </TableCell>
                       <TableCell className="text-right font-medium">
-                        {currencySymbol}{(partner.earnings / 100).toFixed(2)}
+                        {currencySymbol}{(partner.earnings / 100).toLocaleString('vi-VN')}
                       </TableCell>
                       <TableCell className="text-sm text-muted-foreground">
                         {new Date(partner.createdAt).toLocaleDateString('en-US', {
