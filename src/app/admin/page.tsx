@@ -24,7 +24,7 @@ import {
 } from '@/components/ui/tooltip';
 import {
   TrendingUp,
-  IndianRupee,
+  Banknote,
   Users,
   Target,
   Clock,
@@ -66,6 +66,10 @@ interface RecentCustomer {
   amountPaid: number;
   status: string;
   createdAt: string;
+}
+
+function fmtVND(cents: number): string {
+  return new Intl.NumberFormat('vi-VN').format(cents / 100) + '₫';
 }
 
 export default function AdminDashboardPage() {
@@ -139,36 +143,36 @@ export default function AdminDashboardPage() {
 
   const statCards = [
     {
-      title: 'Estimated Revenue',
-      value: `₹${stats ? (stats.totalEstimatedRevenue / 100).toFixed(2) : '0.00'}`,
-      icon: IndianRupee,
-      description: 'Total projected value',
+      title: 'Doanh thu ước tính',
+      value: stats ? fmtVND(stats.totalEstimatedRevenue) : '0₫',
+      icon: Banknote,
+      description: 'Tổng giá trị dự kiến',
       trend: '+12%',
       trendUp: true,
       color: 'text-blue-600',
       bg: 'bg-blue-500/10',
     },
     {
-      title: 'Confirmed Revenue',
-      value: `₹${stats ? (stats.totalRevenue / 100).toFixed(2) : '0.00'}`,
+      title: 'Doanh thu xác nhận',
+      value: stats ? fmtVND(stats.totalRevenue) : '0₫',
       icon: TrendingUp,
-      description: 'Approved transactions',
+      description: 'Giao dịch đã duyệt',
       color: 'text-emerald-600',
       bg: 'bg-emerald-500/10',
     },
     {
-      title: 'Commission Owed',
-      value: `₹${stats ? (stats.totalEstimatedCommission / 100).toFixed(2) : '0.00'}`,
+      title: 'Hoa hồng phải trả',
+      value: stats ? fmtVND(stats.totalEstimatedCommission) : '0₫',
       icon: Wallet,
-      description: 'Pending payouts',
+      description: 'Chờ thanh toán',
       color: 'text-amber-600',
       bg: 'bg-amber-500/10',
     },
     {
-      title: 'Total Partners',
+      title: 'Tổng đối tác',
       value: stats?.totalAffiliates || 0,
       icon: Users,
-      description: 'Active affiliates',
+      description: 'Đối tác hoạt động',
       trend: '+5',
       trendUp: true,
       color: 'text-violet-600',
@@ -182,32 +186,32 @@ export default function AdminDashboardPage() {
 
   const quickActions = [
     {
-      title: 'Partners',
-      description: 'Manage affiliates',
+      title: 'Đối tác',
+      description: 'Quản lý affiliates',
       icon: Users,
       href: '/admin/partners',
       color: 'text-blue-600',
       bg: 'bg-blue-500/10',
     },
     {
-      title: 'Customers',
-      description: 'View referrals',
+      title: 'Khách hàng',
+      description: 'Xem giới thiệu',
       icon: UserCheck,
       href: '/admin/customers',
       color: 'text-emerald-600',
       bg: 'bg-emerald-500/10',
     },
     {
-      title: 'Payouts',
-      description: 'Process payments',
+      title: 'Thanh toán',
+      description: 'Xử lý thanh toán',
       icon: CreditCard,
       href: '/admin/payouts',
       color: 'text-amber-600',
       bg: 'bg-amber-500/10',
     },
     {
-      title: 'Reports',
-      description: 'Analytics & insights',
+      title: 'Báo cáo',
+      description: 'Phân tích & thống kê',
       icon: BarChart3,
       href: '/admin/reports',
       color: 'text-violet-600',
@@ -220,9 +224,9 @@ export default function AdminDashboardPage() {
       <div className="space-y-6">
         {/* Page Header */}
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Dashboard</h1>
+          <h1 className="text-2xl font-bold tracking-tight">Bảng điều khiển</h1>
           <p className="text-muted-foreground">
-            Overview of your affiliate program performance
+            Tổng quan hiệu suất chương trình affiliate
           </p>
         </div>
 
@@ -264,7 +268,7 @@ export default function AdminDashboardPage() {
                 </div>
                 <div className="flex-1">
                   <p className="text-2xl font-bold">{stats?.pendingReferrals || 0}</p>
-                  <p className="text-sm text-muted-foreground">Pending Leads</p>
+                  <p className="text-sm text-muted-foreground">Leads chờ duyệt</p>
                 </div>
                 {(stats?.pendingReferrals || 0) > 0 && (
                   <Tooltip>
@@ -288,7 +292,7 @@ export default function AdminDashboardPage() {
                 </div>
                 <div className="flex-1">
                   <p className="text-2xl font-bold">{stats?.totalLeads || 0}</p>
-                  <p className="text-sm text-muted-foreground">Total Leads</p>
+                  <p className="text-sm text-muted-foreground">Tổng leads</p>
                 </div>
               </div>
             </CardContent>
@@ -302,7 +306,7 @@ export default function AdminDashboardPage() {
                 </div>
                 <div className="flex-1">
                   <p className="text-2xl font-bold">{stats?.totalReferredCustomers || 0}</p>
-                  <p className="text-sm text-muted-foreground">Conversions</p>
+                  <p className="text-sm text-muted-foreground">Chuyển đổi</p>
                 </div>
                 <div className="text-right">
                   <p className="text-xs font-medium text-muted-foreground">Rate</p>
@@ -345,11 +349,11 @@ export default function AdminDashboardPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <div>
-                <CardTitle className="text-base font-semibold">Top Partners</CardTitle>
-                <CardDescription>Best performing affiliates</CardDescription>
+                <CardTitle className="text-base font-semibold">Top đối tác</CardTitle>
+                <CardDescription>Đối tác hiệu suất cao nhất</CardDescription>
               </div>
               <Button variant="ghost" size="sm" className="text-xs" onClick={() => router.push('/admin/partners')}>
-                View all
+                Xem tất cả
                 <ArrowRight className="ml-1 h-3 w-3" />
               </Button>
             </CardHeader>
@@ -376,8 +380,8 @@ export default function AdminDashboardPage() {
                         <p className="text-xs text-muted-foreground font-mono">{affiliate.referralCode}</p>
                       </div>
                       <div className="text-right shrink-0">
-                        <p className="text-sm font-semibold">₹{(affiliate.totalRevenue / 100).toFixed(2)}</p>
-                        <p className="text-[11px] text-muted-foreground">{affiliate.totalReferrals} referrals</p>
+                        <p className="text-sm font-semibold">{fmtVND(affiliate.totalRevenue)}</p>
+                        <p className="text-[11px] text-muted-foreground">{affiliate.totalReferrals} giới thiệu</p>
                       </div>
                     </div>
                   ))}
@@ -385,8 +389,8 @@ export default function AdminDashboardPage() {
               ) : (
                 <EmptyState
                   icon={Users}
-                  title="No partners yet"
-                  description="Partners will appear here once they join"
+                  title="Chưa có đối tác"
+                  description="Đối tác sẽ xuất hiện khi tham gia"
                 />
               )}
             </CardContent>
@@ -396,11 +400,11 @@ export default function AdminDashboardPage() {
           <Card>
             <CardHeader className="flex flex-row items-center justify-between pb-3">
               <div>
-                <CardTitle className="text-base font-semibold">Recent Customers</CardTitle>
-                <CardDescription>Latest referred customers</CardDescription>
+                <CardTitle className="text-base font-semibold">Khách hàng gần đây</CardTitle>
+                <CardDescription>Khách hàng được giới thiệu mới nhất</CardDescription>
               </div>
               <Button variant="ghost" size="sm" className="text-xs" onClick={() => router.push('/admin/customers')}>
-                View all
+                Xem tất cả
                 <ArrowRight className="ml-1 h-3 w-3" />
               </Button>
             </CardHeader>
@@ -414,7 +418,7 @@ export default function AdminDashboardPage() {
                       className="flex items-center gap-3 rounded-lg p-2.5 transition-colors hover:bg-muted/50"
                     >
                       <p className="text-[11px] text-muted-foreground w-12 shrink-0 text-center">
-                        {new Date(customer.createdAt).toLocaleDateString('en-US', {
+                        {new Date(customer.createdAt).toLocaleDateString('vi-VN', {
                           month: 'short',
                           day: 'numeric',
                         })}
@@ -430,8 +434,8 @@ export default function AdminDashboardPage() {
               ) : (
                 <EmptyState
                   icon={UserCheck}
-                  title="No customers yet"
-                  description="Referred customers will appear here"
+                  title="Chưa có khách hàng"
+                  description="Khách hàng giới thiệu sẽ xuất hiện tại đây"
                 />
               )}
             </CardContent>
@@ -444,9 +448,9 @@ export default function AdminDashboardPage() {
 
 function StatusBadge({ status }: { status: string }) {
   const config: Record<string, { variant: 'default' | 'secondary' | 'destructive'; label: string }> = {
-    APPROVED: { variant: 'default', label: 'Approved' },
-    PENDING: { variant: 'secondary', label: 'Pending' },
-    REJECTED: { variant: 'destructive', label: 'Rejected' },
+    APPROVED: { variant: 'default', label: 'Đã duyệt' },
+    PENDING: { variant: 'secondary', label: 'Chờ duyệt' },
+    REJECTED: { variant: 'destructive', label: 'Từ chối' },
   };
   const { variant, label } = config[status] || { variant: 'secondary' as const, label: status };
 
