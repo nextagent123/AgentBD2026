@@ -69,10 +69,14 @@ interface Referral {
 }
 
 const statusConfig: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline'; icon: React.ElementType }> = {
-  PENDING: { label: 'Pending', variant: 'secondary', icon: Clock },
-  APPROVED: { label: 'Approved', variant: 'default', icon: CheckCircle2 },
-  REJECTED: { label: 'Rejected', variant: 'destructive', icon: XCircle },
+  PENDING: { label: 'Chờ duyệt', variant: 'secondary', icon: Clock },
+  APPROVED: { label: 'Đã duyệt', variant: 'default', icon: CheckCircle2 },
+  REJECTED: { label: 'Từ chối', variant: 'destructive', icon: XCircle },
 };
+
+function fmtVND(value: number): string {
+  return new Intl.NumberFormat('vi-VN').format(value) + '₫';
+}
 
 export default function CustomerDetailPage() {
   const params = useParams();
@@ -191,12 +195,12 @@ export default function CustomerDetailPage() {
       <div className="space-y-6">
         <Button variant="ghost" onClick={() => router.push('/admin/customers')}>
           <ArrowLeft className="mr-2 h-4 w-4" />
-          Back to Customers
+          Quay lại
         </Button>
         <div className="flex flex-col items-center justify-center py-20 text-center">
           <User className="h-12 w-12 text-muted-foreground/50" />
-          <h3 className="mt-4 text-lg font-semibold">Customer not found</h3>
-          <p className="text-sm text-muted-foreground">This referral lead may have been deleted</p>
+          <h3 className="mt-4 text-lg font-semibold">Không tìm thấy khách hàng</h3>
+          <p className="text-sm text-muted-foreground">Lead giới thiệu này có thể đã bị xóa</p>
         </div>
       </div>
     );
@@ -234,25 +238,25 @@ export default function CustomerDetailPage() {
           <AlertDialogTrigger asChild>
             <Button variant="destructive" size="sm">
               <Trash2 className="mr-2 h-4 w-4" />
-              Delete
+              Xóa
             </Button>
           </AlertDialogTrigger>
           <AlertDialogContent>
             <AlertDialogHeader>
-              <AlertDialogTitle>Delete this referral lead?</AlertDialogTitle>
+              <AlertDialogTitle>Xóa lead giới thiệu này?</AlertDialogTitle>
               <AlertDialogDescription>
-                This will permanently delete <strong>{referral.leadName}</strong> and all associated
-                conversions and commissions. This action cannot be undone.
+                Thao tác này sẽ xóa vĩnh viễn <strong>{referral.leadName}</strong> cùng tất cả
+                chuyển đổi và hoa hồng liên quan. Không thể hoàn tác.
               </AlertDialogDescription>
             </AlertDialogHeader>
             <AlertDialogFooter>
-              <AlertDialogCancel>Cancel</AlertDialogCancel>
+              <AlertDialogCancel>Hủy</AlertDialogCancel>
               <AlertDialogAction
                 onClick={handleDelete}
                 className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
                 disabled={deleting}
               >
-                {deleting ? 'Deleting...' : 'Delete'}
+                {deleting ? 'Đang xóa...' : 'Xóa'}
               </AlertDialogAction>
             </AlertDialogFooter>
           </AlertDialogContent>
@@ -269,20 +273,20 @@ export default function CustomerDetailPage() {
                 <div>
                   <CardTitle className="flex items-center gap-2">
                     <User className="h-5 w-5" />
-                    Lead Details
+                    Thông tin khách hàng
                   </CardTitle>
-                  <CardDescription>View and edit customer information</CardDescription>
+                  <CardDescription>Xem và chỉnh sửa thông tin khách hàng</CardDescription>
                 </div>
                 <Button onClick={handleSave} disabled={saving} size="sm">
                   {saved ? (
                     <>
                       <CheckCircle2 className="mr-2 h-4 w-4 text-green-500" />
-                      Saved
+                      Đã lưu
                     </>
                   ) : (
                     <>
                       <Save className="mr-2 h-4 w-4" />
-                      {saving ? 'Saving...' : 'Save'}
+                      {saving ? 'Đang lưu...' : 'Lưu'}
                     </>
                   )}
                 </Button>
@@ -291,7 +295,7 @@ export default function CustomerDetailPage() {
             <CardContent className="space-y-4">
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="grid gap-2">
-                  <Label htmlFor="leadName">Full Name</Label>
+                  <Label htmlFor="leadName">Họ và tên</Label>
                   <Input
                     id="leadName"
                     value={editName}
@@ -299,7 +303,7 @@ export default function CustomerDetailPage() {
                   />
                 </div>
                 <div className="grid gap-2">
-                  <Label htmlFor="leadEmail">Email Address</Label>
+                  <Label htmlFor="leadEmail">Địa chỉ email</Label>
                   <div className="relative">
                     <Mail className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
@@ -314,14 +318,14 @@ export default function CustomerDetailPage() {
               </div>
               <div className="grid gap-4 md:grid-cols-2">
                 <div className="grid gap-2">
-                  <Label>Phone</Label>
+                  <Label>Số điện thoại</Label>
                   <div className="relative">
                     <Phone className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input className="pl-9" value={referral.leadPhone || '—'} readOnly disabled />
                   </div>
                 </div>
                 <div className="grid gap-2">
-                  <Label>Company</Label>
+                  <Label>Công ty</Label>
                   <div className="relative">
                     <Building2 className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input className="pl-9" value={referral.company || '—'} readOnly disabled />
@@ -330,7 +334,7 @@ export default function CustomerDetailPage() {
               </div>
               {referral.notes && (
                 <div className="grid gap-2">
-                  <Label>Notes</Label>
+                  <Label>Ghi chú</Label>
                   <div className="rounded-md border bg-muted/50 p-3 text-sm">{referral.notes}</div>
                 </div>
               )}
@@ -343,16 +347,16 @@ export default function CustomerDetailPage() {
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <Shield className="h-5 w-5" />
-                  Review Lead
+                  Duyệt lead
                 </CardTitle>
-                <CardDescription>Approve or reject this referral lead</CardDescription>
+                <CardDescription>Duyệt hoặc từ chối lead giới thiệu</CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div className="grid gap-2">
-                  <Label htmlFor="reviewNotes">Review Notes (optional)</Label>
+                  <Label htmlFor="reviewNotes">Ghi chú duyệt (tùy chọn)</Label>
                   <Textarea
                     id="reviewNotes"
-                    placeholder="Add notes about this review decision..."
+                    placeholder="Thêm ghi chú về quyết định duyệt..."
                     value={reviewNotes}
                     onChange={(e) => setReviewNotes(e.target.value)}
                     rows={3}
@@ -368,7 +372,7 @@ export default function CustomerDetailPage() {
                     ) : (
                       <CheckCircle2 className="mr-2 h-4 w-4" />
                     )}
-                    Approve Lead
+                    Duyệt
                   </Button>
                   <Button
                     variant="destructive"
@@ -380,7 +384,7 @@ export default function CustomerDetailPage() {
                     ) : (
                       <XCircle className="mr-2 h-4 w-4" />
                     )}
-                    Reject Lead
+                    Từ chối
                   </Button>
                 </div>
               </CardContent>
@@ -393,26 +397,26 @@ export default function CustomerDetailPage() {
           {/* Value Card */}
           <Card>
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-medium">Financial Summary</CardTitle>
+              <CardTitle className="text-sm font-medium">Tổng quan tài chính</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Estimated Value</span>
+                <span className="text-sm text-muted-foreground">Giá trị ước tính</span>
                 <span className="flex items-center gap-1 font-semibold">
                   <Banknote className="h-3.5 w-3.5" />
-                  {referral.estimatedValue.toLocaleString('vi-VN')}
+                  {fmtVND(referral.estimatedValue)}
                 </span>
               </div>
               <div className="flex items-center justify-between">
-                <span className="text-sm text-muted-foreground">Commission Rate</span>
+                <span className="text-sm text-muted-foreground">Tỷ lệ hoa hồng</span>
                 <span className="font-semibold">{(referral.affiliate.commissionRate * 100).toFixed(0)}%</span>
               </div>
               <Separator />
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Est. Commission</span>
+                <span className="text-sm font-medium">Hoa hồng ước tính</span>
                 <span className="flex items-center gap-1 text-lg font-bold text-primary">
                   <Banknote className="h-4 w-4" />
-                  {estimatedCommission.toLocaleString('vi-VN')}
+                  {fmtVND(estimatedCommission)}
                 </span>
               </div>
             </CardContent>
@@ -423,7 +427,7 @@ export default function CustomerDetailPage() {
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium flex items-center gap-2">
                 <Link2 className="h-4 w-4" />
-                Referring Partner
+                Đối tác giới thiệu
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
@@ -441,13 +445,13 @@ export default function CustomerDetailPage() {
               <Separator />
               <div className="space-y-2 text-sm">
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Referral Code</span>
+                  <span className="text-muted-foreground">Mã giới thiệu</span>
                   <code className="rounded bg-muted px-1.5 py-0.5 text-xs font-mono">
                     {referral.affiliate.referralCode}
                   </code>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-muted-foreground">Partner Group</span>
+                  <span className="text-muted-foreground">Nhóm đối tác</span>
                   <Badge variant="outline" className="text-xs">{referral.affiliate.partnerGroup}</Badge>
                 </div>
               </div>
@@ -459,7 +463,7 @@ export default function CustomerDetailPage() {
             <CardHeader className="pb-3">
               <CardTitle className="text-sm font-medium flex items-center gap-2">
                 <Calendar className="h-4 w-4" />
-                Timeline
+                Lịch sử
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -469,14 +473,14 @@ export default function CustomerDetailPage() {
                     <FileText className="h-3 w-3 text-blue-600" />
                   </div>
                   <div>
-                    <p className="text-sm font-medium">Lead Submitted</p>
+                    <p className="text-sm font-medium">Lead được gửi</p>
                     <p className="text-xs text-muted-foreground">
                       {new Date(referral.createdAt).toLocaleDateString('vi-VN', {
                         day: 'numeric',
                         month: 'long',
                         year: 'numeric',
                       })}
-                      {' at '}
+                      {' lúc '}
                       {new Date(referral.createdAt).toLocaleTimeString('vi-VN', {
                         hour: '2-digit',
                         minute: '2-digit',
@@ -503,15 +507,15 @@ export default function CustomerDetailPage() {
                   <div>
                     <p className="text-sm font-medium">
                       {referral.status === 'APPROVED'
-                        ? 'Approved'
+                        ? 'Đã duyệt'
                         : referral.status === 'REJECTED'
-                          ? 'Rejected'
-                          : 'Awaiting Review'}
+                          ? 'Từ chối'
+                          : 'Chờ duyệt'}
                     </p>
                     <p className="text-xs text-muted-foreground">
                       {referral.status === 'PENDING'
-                        ? 'Needs admin review'
-                        : 'Decision recorded'}
+                        ? 'Cần admin duyệt'
+                        : 'Đã xử lý'}
                     </p>
                   </div>
                 </div>
