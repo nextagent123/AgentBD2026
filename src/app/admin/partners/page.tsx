@@ -368,17 +368,17 @@ export default function PartnersPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">Partners</h2>
           <p className="text-muted-foreground">Manage your affiliate partners</p>
         </div>
         <div className="flex items-center gap-2">
-          <Button variant="outline" onClick={() => setShowInviteModal(true)}>
+          <Button variant="outline" onClick={() => setShowInviteModal(true)} size="sm" className="sm:size-default">
             <Mail className="mr-2 h-4 w-4" />
             Invite
           </Button>
-          <Button onClick={() => setShowCreateModal(true)}>
+          <Button onClick={() => setShowCreateModal(true)} size="sm" className="sm:size-default">
             <Plus className="mr-2 h-4 w-4" />
             Create Partner
           </Button>
@@ -387,21 +387,23 @@ export default function PartnersPage() {
 
       {/* Tabs + Search + Actions */}
       <Tabs value={activeTab} onValueChange={setActiveTab}>
-        <div className="flex items-center justify-between gap-4">
-          <TabsList>
-            <TabsTrigger value="active">Active ({tabCounts.active})</TabsTrigger>
-            <TabsTrigger value="pending">Pending ({tabCounts.pending})</TabsTrigger>
-            <TabsTrigger value="invited">Invited ({tabCounts.invited})</TabsTrigger>
-            <TabsTrigger value="other">Other ({tabCounts.other})</TabsTrigger>
-          </TabsList>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="overflow-x-auto">
+            <TabsList>
+              <TabsTrigger value="active">Active ({tabCounts.active})</TabsTrigger>
+              <TabsTrigger value="pending">Pending ({tabCounts.pending})</TabsTrigger>
+              <TabsTrigger value="invited">Invited ({tabCounts.invited})</TabsTrigger>
+              <TabsTrigger value="other">Other ({tabCounts.other})</TabsTrigger>
+            </TabsList>
+          </div>
           <div className="flex items-center gap-2">
-            <div className="relative">
+            <div className="relative flex-1 sm:flex-none">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
                 placeholder="Search partners..."
                 value={searchQuery}
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setSearchQuery(e.target.value)}
-                className="pl-9 w-64"
+                className="pl-9 w-full sm:w-64"
               />
             </div>
             {selectedPartners.length > 0 && (
@@ -458,6 +460,7 @@ export default function PartnersPage() {
         {/* Table Content (same for all tabs) */}
         <Card className="mt-4">
           <CardContent className="p-0">
+            <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
@@ -472,18 +475,18 @@ export default function PartnersPage() {
                       Partner <SortIcon field="name" />
                     </div>
                   </TableHead>
-                  <TableHead>Referral Code</TableHead>
-                  <TableHead className="cursor-pointer" onClick={() => handleSort('leads')}>
+                  <TableHead className="hidden sm:table-cell">Referral Code</TableHead>
+                  <TableHead className="hidden md:table-cell cursor-pointer" onClick={() => handleSort('leads')}>
                     <div className="flex items-center">
                       Leads <SortIcon field="leads" />
                     </div>
                   </TableHead>
-                  <TableHead className="cursor-pointer" onClick={() => handleSort('customers')}>
+                  <TableHead className="hidden md:table-cell cursor-pointer" onClick={() => handleSort('customers')}>
                     <div className="flex items-center">
                       Customers <SortIcon field="customers" />
                     </div>
                   </TableHead>
-                  <TableHead className="cursor-pointer text-right" onClick={() => handleSort('revenue')}>
+                  <TableHead className="hidden lg:table-cell cursor-pointer text-right" onClick={() => handleSort('revenue')}>
                     <div className="flex items-center justify-end">
                       Revenue <SortIcon field="revenue" />
                     </div>
@@ -493,7 +496,7 @@ export default function PartnersPage() {
                       Earnings <SortIcon field="earnings" />
                     </div>
                   </TableHead>
-                  <TableHead className="cursor-pointer" onClick={() => handleSort('createdAt')}>
+                  <TableHead className="hidden sm:table-cell cursor-pointer" onClick={() => handleSort('createdAt')}>
                     <div className="flex items-center">
                       Signed Up <SortIcon field="createdAt" />
                     </div>
@@ -527,18 +530,18 @@ export default function PartnersPage() {
                           </div>
                         </div>
                       </TableCell>
-                      <TableCell>
+                      <TableCell className="hidden sm:table-cell">
                         <code className="text-xs bg-muted px-1.5 py-0.5 rounded">{partner.referralCode}</code>
                       </TableCell>
-                      <TableCell>{partner.leads}</TableCell>
-                      <TableCell>{partner.customers}</TableCell>
-                      <TableCell className="text-right font-medium">
+                      <TableCell className="hidden md:table-cell">{partner.leads}</TableCell>
+                      <TableCell className="hidden md:table-cell">{partner.customers}</TableCell>
+                      <TableCell className="hidden lg:table-cell text-right font-medium">
                         {currencySymbol}{(partner.revenue / 100).toLocaleString('vi-VN')}
                       </TableCell>
                       <TableCell className="text-right font-medium">
                         {currencySymbol}{(partner.earnings / 100).toLocaleString('vi-VN')}
                       </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
+                      <TableCell className="hidden sm:table-cell text-sm text-muted-foreground">
                         {new Date(partner.createdAt).toLocaleDateString('en-US', {
                           month: 'short',
                           day: 'numeric',
@@ -562,6 +565,7 @@ export default function PartnersPage() {
                 )}
               </TableBody>
             </Table>
+            </div>
           </CardContent>
         </Card>
       </Tabs>
@@ -575,7 +579,7 @@ export default function PartnersPage() {
           </DialogHeader>
           <form onSubmit={handleCreatePartner}>
             <div className="grid gap-4 py-4">
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="firstName">First Name</Label>
                   <Input
@@ -613,7 +617,7 @@ export default function PartnersPage() {
                   onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewPartner({ ...newPartner, company: e.target.value })}
                 />
               </div>
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label>Partner Group</Label>
                   <Select

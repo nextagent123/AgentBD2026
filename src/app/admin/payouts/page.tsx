@@ -118,7 +118,7 @@ export default function PayoutsPage() {
     return (
       <div className="space-y-6">
         <Skeleton className="h-8 w-48" />
-        <div className="grid gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-24" />)}
         </div>
         <Skeleton className="h-96" />
@@ -133,7 +133,7 @@ export default function PayoutsPage() {
         <p className="text-muted-foreground">Manage partner commission payouts</p>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Total Payouts</CardTitle>
@@ -187,7 +187,7 @@ export default function PayoutsPage() {
                 Export CSV
               </Button>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-40">
+                <SelectTrigger className="w-full sm:w-40">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -209,16 +209,17 @@ export default function PayoutsPage() {
               <p className="text-sm text-muted-foreground">Payouts will appear here once processed</p>
             </div>
           ) : (
+            <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Partner</TableHead>
                   <TableHead>Amount</TableHead>
-                  <TableHead>Commissions</TableHead>
-                  <TableHead>Method</TableHead>
+                  <TableHead className="hidden sm:table-cell">Commissions</TableHead>
+                  <TableHead className="hidden sm:table-cell">Method</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Requested</TableHead>
-                  <TableHead>Processed</TableHead>
+                  <TableHead className="hidden md:table-cell">Requested</TableHead>
+                  <TableHead className="hidden md:table-cell">Processed</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -237,19 +238,19 @@ export default function PayoutsPage() {
                           {currencySymbol}{(payout.amountCents / 100).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                         </span>
                       </TableCell>
-                      <TableCell className="text-sm">{payout.commissionCount}</TableCell>
-                      <TableCell className="text-sm">{payout.method || '—'}</TableCell>
+                      <TableCell className="hidden sm:table-cell text-sm">{payout.commissionCount}</TableCell>
+                      <TableCell className="hidden sm:table-cell text-sm">{payout.method || '—'}</TableCell>
                       <TableCell>
                         <Badge variant={cfg.variant}>{cfg.label}</Badge>
                       </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
+                      <TableCell className="hidden md:table-cell text-sm text-muted-foreground">
                         {new Date(payout.createdAt).toLocaleDateString('vi-VN', {
                           day: 'numeric',
                           month: 'short',
                           year: 'numeric',
                         })}
                       </TableCell>
-                      <TableCell className="text-sm text-muted-foreground">
+                      <TableCell className="hidden md:table-cell text-sm text-muted-foreground">
                         {payout.processedAt
                           ? new Date(payout.processedAt).toLocaleDateString('vi-VN', {
                             day: 'numeric',
@@ -263,6 +264,7 @@ export default function PayoutsPage() {
                 })}
               </TableBody>
             </Table>
+            </div>
           )}
         </CardContent>
       </Card>
@@ -280,7 +282,7 @@ function PayoutsSkeleton() {
         </div>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {Array.from({ length: 4 }).map((_, i) => (
           <Card key={i}>
             <CardHeader className="pb-2">

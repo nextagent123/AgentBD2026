@@ -155,7 +155,7 @@ export default function ReportsPage() {
     return (
       <div className="space-y-6">
         <Skeleton className="h-8 w-48" />
-        <div className="grid gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-20" />)}
         </div>
         <Skeleton className="h-64" />
@@ -165,14 +165,14 @@ export default function ReportsPage() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Reports</h1>
           <p className="text-muted-foreground">Analyze your affiliate performance</p>
         </div>
         <div className="flex items-center gap-2">
           <Select value={period} onValueChange={setPeriod}>
-            <SelectTrigger className="w-[150px]">
+            <SelectTrigger className="w-full sm:w-[150px]">
               <Calendar className="mr-2 h-4 w-4" />
               <SelectValue />
             </SelectTrigger>
@@ -252,10 +252,10 @@ export default function ReportsPage() {
           <CardDescription>Revenue generated from your referrals</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="flex items-end gap-2 h-48">
+          <div className="flex items-end gap-1 sm:gap-2 h-48 overflow-x-auto">
             {monthlyData.map((m, i) => (
-              <div key={i} className="flex-1 flex flex-col items-center gap-1">
-                <span className="text-xs font-medium">{formatCurrency(m.earnings)}</span>
+              <div key={i} className="flex-1 min-w-[40px] flex flex-col items-center gap-1">
+                <span className="text-[10px] sm:text-xs font-medium truncate max-w-full">{formatCurrency(m.earnings)}</span>
                 <div
                   className="w-full bg-emerald-500 rounded-t-sm min-h-[4px] transition-all"
                   style={{ height: `${Math.max((m.earnings / maxEarnings) * 100, 2)}%` }}
@@ -273,6 +273,7 @@ export default function ReportsPage() {
           <CardTitle className="text-base">Monthly Breakdown</CardTitle>
         </CardHeader>
         <CardContent className="p-0">
+          <div className="overflow-x-auto">
           <Table>
             <TableHeader>
               <TableRow>
@@ -299,6 +300,7 @@ export default function ReportsPage() {
               </TableRow>
             </TableBody>
           </Table>
+          </div>
         </CardContent>
       </Card>
     </div>

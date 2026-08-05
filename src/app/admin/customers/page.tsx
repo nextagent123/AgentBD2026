@@ -139,7 +139,7 @@ export default function CustomersPage() {
     return (
       <div className="space-y-6">
         <Skeleton className="h-8 w-48" />
-        <div className="grid gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[1, 2, 3, 4].map((i) => (
             <Skeleton key={i} className="h-24" />
           ))}
@@ -157,7 +157,7 @@ export default function CustomersPage() {
       </div>
 
       {/* Stats */}
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Tổng leads</CardTitle>
@@ -204,18 +204,18 @@ export default function CustomersPage() {
               <CardTitle>Tất cả leads</CardTitle>
               <CardDescription>Xem và quản lý leads giới thiệu từ đối tác</CardDescription>
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row">
               <div className="relative">
                 <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                 <Input
                   placeholder="Tìm kiếm leads..."
-                  className="pl-8 w-64"
+                  className="pl-8 w-full sm:w-64"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                 />
               </div>
               <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger className="w-36">
+                <SelectTrigger className="w-full sm:w-36">
                   <SelectValue placeholder="Status" />
                 </SelectTrigger>
                 <SelectContent>
@@ -236,15 +236,16 @@ export default function CustomersPage() {
               <p className="text-sm text-muted-foreground">Leads từ đối tác sẽ hiển thị tại đây</p>
             </div>
           ) : (
+            <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Khách hàng</TableHead>
-                  <TableHead>Công ty</TableHead>
-                  <TableHead>Giới thiệu bởi</TableHead>
-                  <TableHead>Giá trị ước tính</TableHead>
+                  <TableHead className="hidden sm:table-cell">Công ty</TableHead>
+                  <TableHead className="hidden md:table-cell">Giới thiệu bởi</TableHead>
+                  <TableHead>Giá trị</TableHead>
                   <TableHead>Trạng thái</TableHead>
-                  <TableHead>Ngày</TableHead>
+                  <TableHead className="hidden sm:table-cell">Ngày</TableHead>
                   <TableHead className="text-right">Thao tác</TableHead>
                 </TableRow>
               </TableHeader>
@@ -273,7 +274,7 @@ export default function CustomersPage() {
                         </div>
                       </div>
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="hidden sm:table-cell">
                       {referral.company ? (
                         <div className="flex items-center gap-1 text-sm">
                           <Building2 className="h-3.5 w-3.5 text-muted-foreground" />
@@ -283,7 +284,7 @@ export default function CustomersPage() {
                         <span className="text-muted-foreground text-sm">—</span>
                       )}
                     </TableCell>
-                    <TableCell>
+                    <TableCell className="hidden md:table-cell">
                       <div className="text-sm">
                         <p className="font-medium">{referral.affiliate.name}</p>
                         <p className="text-xs text-muted-foreground">{referral.affiliate.partnerGroup}</p>
@@ -300,7 +301,7 @@ export default function CustomersPage() {
                         {statusConfig[referral.status]?.label || referral.status}
                       </Badge>
                     </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">
+                    <TableCell className="hidden sm:table-cell text-sm text-muted-foreground">
                       {new Date(referral.createdAt).toLocaleDateString('vi-VN', {
                         day: 'numeric',
                         month: 'short',
@@ -345,6 +346,7 @@ export default function CustomersPage() {
                 ))}
               </TableBody>
             </Table>
+            </div>
           )}
         </CardContent>
       </Card>

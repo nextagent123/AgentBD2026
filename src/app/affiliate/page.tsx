@@ -237,17 +237,17 @@ export default function AffiliateDashboard() {
       >
         <Card className="bg-gradient-to-br from-emerald-600 via-teal-600 to-cyan-700 text-white border-0 shadow-lg overflow-hidden relative group">
           <div className="absolute inset-0 bg-white/10 opacity-0 group-hover:opacity-100 transition-opacity duration-500 blur-2xl -translate-x-full group-hover:translate-x-full" />
-          <CardContent className="flex items-center justify-between p-6 relative z-10">
-            <div className="flex items-center gap-5">
-              <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md shadow-inner">
-                <span className="text-2xl font-bold">{currencySymbol}</span>
+          <CardContent className="flex flex-col gap-4 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6 relative z-10">
+            <div className="flex items-center gap-4 sm:gap-5">
+              <div className="flex h-12 w-12 sm:h-14 sm:w-14 shrink-0 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md shadow-inner">
+                <span className="text-xl sm:text-2xl font-bold">{currencySymbol}</span>
               </div>
               <div>
-                <p className="text-sm text-white/90 font-medium tracking-wide">Earn 20% commission on all paid customers</p>
-                <p className="text-xl font-bold mt-1 tracking-tight">Start referring today and grow your wealth!</p>
+                <p className="text-xs sm:text-sm text-white/90 font-medium tracking-wide">Earn 20% commission on all paid customers</p>
+                <p className="text-base sm:text-xl font-bold mt-1 tracking-tight">Start referring today and grow your wealth!</p>
               </div>
             </div>
-            <Button variant="secondary" onClick={() => setShowSubmitModal(true)} className="gap-2 hidden sm:flex bg-white text-emerald-700 hover:bg-emerald-50 border-0 shadow-md transform transition hover:scale-105 active:scale-95">
+            <Button variant="secondary" onClick={() => setShowSubmitModal(true)} className="gap-2 w-full sm:w-auto bg-white text-emerald-700 hover:bg-emerald-50 border-0 shadow-md transform transition hover:scale-105 active:scale-95">
               <Plus className="h-4 w-4" />
               Submit Lead
             </Button>
@@ -256,7 +256,7 @@ export default function AffiliateDashboard() {
       </motion.div>
 
       {/* Stats */}
-      <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
         {[
           {
             label: 'Available Balance',
@@ -288,9 +288,9 @@ export default function AffiliateDashboard() {
             whileHover={{ y: -5 }}
           >
             <Card className="glass-card border-0">
-              <CardContent className="p-6">
-                <div className="flex items-center gap-4">
-                  <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${stat.bg} backdrop-blur-sm transition-transform group-hover:scale-110`}>
+              <CardContent className="p-4 sm:p-6">
+                <div className="flex items-center gap-3 sm:gap-4">
+                  <div className={`flex h-10 w-10 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl ${stat.bg} backdrop-blur-sm transition-transform group-hover:scale-110`}>
                     {stat.icon === Banknote ? (
                       <span className={`text-lg font-bold ${stat.color}`}>{currencySymbol}</span>
                     ) : (
@@ -387,13 +387,14 @@ export default function AffiliateDashboard() {
           {referrals.length === 0 ? (
             <EmptyState icon={Users} message="No referrals yet" />
           ) : (
+            <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Name</TableHead>
-                  <TableHead>Email</TableHead>
+                  <TableHead className="hidden sm:table-cell">Email</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Date</TableHead>
+                  <TableHead className="hidden sm:table-cell">Date</TableHead>
                   <TableHead className="text-right">Value</TableHead>
                 </TableRow>
               </TableHeader>
@@ -401,9 +402,9 @@ export default function AffiliateDashboard() {
                 {referrals.slice(0, 5).map((ref) => (
                   <TableRow key={ref.id}>
                     <TableCell className="font-medium">{ref.leadName}</TableCell>
-                    <TableCell className="text-muted-foreground">{ref.leadEmail}</TableCell>
+                    <TableCell className="hidden sm:table-cell text-muted-foreground">{ref.leadEmail}</TableCell>
                     <TableCell>{getStatusBadge(ref.status)}</TableCell>
-                    <TableCell className="text-muted-foreground text-sm">{formatDate(ref.createdAt)}</TableCell>
+                    <TableCell className="hidden sm:table-cell text-muted-foreground text-sm">{formatDate(ref.createdAt)}</TableCell>
                     <TableCell className="text-right font-semibold">
                       {`${currencySymbol}${(Number(ref.estimatedValue) || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`}
                     </TableCell>
@@ -411,6 +412,7 @@ export default function AffiliateDashboard() {
                 ))}
               </TableBody>
             </Table>
+            </div>
           )}
         </CardContent>
       </Card>

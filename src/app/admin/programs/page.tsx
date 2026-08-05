@@ -239,19 +239,19 @@ export default function ProgramsPage() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight">Quản lý chiến dịch</h1>
-          <p className="text-muted-foreground">Quản lý các chương trình affiliate với cấu trúc hoa hồng khác nhau</p>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight">Quản lý chiến dịch</h1>
+          <p className="text-sm text-muted-foreground">Quản lý các chương trình affiliate với cấu trúc hoa hồng khác nhau</p>
         </div>
-        <Button onClick={openCreate} className="gap-2">
+        <Button onClick={openCreate} className="gap-2 w-full sm:w-auto">
           <Plus className="h-4 w-4" />
           Tạo chiến dịch
         </Button>
       </div>
 
       {/* Stats */}
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:gap-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between pb-2">
             <CardTitle className="text-sm font-medium">Tổng chiến dịch</CardTitle>
@@ -339,7 +339,7 @@ export default function ProgramsPage() {
           </CardContent>
         </Card>
       ) : (
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {filteredPrograms.map(p => {
             const category = getCategory(p);
             const CategoryIcon = getCategoryIcon(category);
@@ -487,13 +487,13 @@ export default function ProgramsPage() {
 
       {/* Create/Edit Program Dialog */}
       <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
-        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{editing ? 'Chỉnh sửa chiến dịch' : 'Tạo chiến dịch mới'}</DialogTitle>
             <DialogDescription>{editing ? 'Cập nhật cấu hình chiến dịch' : 'Thiết lập chương trình affiliate mới'}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4 py-4">
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
                 <Label>Tên chiến dịch *</Label>
                 <Input value={form.name} onChange={e => setForm({...form, name: e.target.value})} placeholder="VD: Liobank by OCB" />
@@ -507,7 +507,7 @@ export default function ProgramsPage() {
               <Label>Mô tả</Label>
               <Input value={form.description} onChange={e => setForm({...form, description: e.target.value})} placeholder="Mô tả chi tiết về chiến dịch..." />
             </div>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid gap-4 sm:grid-cols-3">
               <div className="grid gap-2">
                 <Label>Hoa hồng</Label>
                 <Input type="number" value={form.commissionRate} onChange={e => setForm({...form, commissionRate: e.target.value})} />
@@ -528,7 +528,7 @@ export default function ProgramsPage() {
                 <Input type="number" value={form.cookieDuration} onChange={e => setForm({...form, cookieDuration: e.target.value})} />
               </div>
             </div>
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid gap-4 sm:grid-cols-3">
               <div className="grid gap-2">
                 <Label>Đồng tiền</Label>
                 <Select value={form.currency} onValueChange={v => setForm({...form, currency: v})}>
@@ -558,7 +558,7 @@ export default function ProgramsPage() {
                 </Select>
               </div>
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid gap-4 sm:grid-cols-2">
               <div className="grid gap-2">
                 <Label>Màu thương hiệu</Label>
                 <div className="flex gap-2">

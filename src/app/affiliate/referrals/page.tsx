@@ -184,7 +184,7 @@ export default function ReferralsPage() {
     return (
       <div className="space-y-6">
         <Skeleton className="h-8 w-48" />
-        <div className="grid gap-4 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[1, 2, 3, 4].map((i) => <Skeleton key={i} className="h-20" />)}
         </div>
         <Skeleton className="h-96" />
@@ -202,12 +202,12 @@ export default function ReferralsPage() {
       )}
 
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Referrals</h1>
           <p className="text-muted-foreground">Track and manage your referral submissions</p>
         </div>
-        <Button onClick={() => setShowSubmitModal(true)} className="gap-1.5">
+        <Button onClick={() => setShowSubmitModal(true)} className="gap-1.5 w-full sm:w-auto">
           <Plus className="h-4 w-4" />
           Submit Lead
         </Button>
@@ -253,7 +253,7 @@ export default function ReferralsPage() {
           />
         </div>
         <Select value={statusFilter} onValueChange={setStatusFilter}>
-          <SelectTrigger className="w-[160px]">
+          <SelectTrigger className="w-full sm:w-[160px]">
             <Filter className="mr-2 h-4 w-4" />
             <SelectValue />
           </SelectTrigger>
@@ -285,14 +285,15 @@ export default function ReferralsPage() {
               )}
             </div>
           ) : (
+            <div className="overflow-x-auto">
             <Table>
               <TableHeader>
                 <TableRow>
                   <TableHead>Lead Name</TableHead>
-                  <TableHead>Email</TableHead>
-                  <TableHead>Company</TableHead>
+                  <TableHead className="hidden sm:table-cell">Email</TableHead>
+                  <TableHead className="hidden md:table-cell">Company</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Date</TableHead>
+                  <TableHead className="hidden sm:table-cell">Date</TableHead>
                   <TableHead className="text-right">Est. Value</TableHead>
                 </TableRow>
               </TableHeader>
@@ -300,10 +301,10 @@ export default function ReferralsPage() {
                 {filteredReferrals.map((ref) => (
                   <TableRow key={ref.id}>
                     <TableCell className="font-medium">{ref.leadName}</TableCell>
-                    <TableCell className="text-muted-foreground">{ref.leadEmail}</TableCell>
-                    <TableCell className="text-muted-foreground">{ref.company || '\u2014'}</TableCell>
+                    <TableCell className="hidden sm:table-cell text-muted-foreground">{ref.leadEmail}</TableCell>
+                    <TableCell className="hidden md:table-cell text-muted-foreground">{ref.company || '\u2014'}</TableCell>
                     <TableCell>{getStatusBadge(ref.status)}</TableCell>
-                    <TableCell className="text-muted-foreground text-sm">{formatDate(ref.createdAt)}</TableCell>
+                    <TableCell className="hidden sm:table-cell text-muted-foreground text-sm">{formatDate(ref.createdAt)}</TableCell>
                     <TableCell className="text-right font-semibold">
                       {`\u20B9${(Number(ref.estimatedValue) || 0).toFixed(2)}`}
                     </TableCell>
@@ -311,6 +312,7 @@ export default function ReferralsPage() {
                 ))}
               </TableBody>
             </Table>
+            </div>
           )}
         </CardContent>
       </Card>

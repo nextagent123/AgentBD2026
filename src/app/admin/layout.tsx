@@ -270,7 +270,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <SidebarTrigger className="-ml-1" />
           <Separator orientation="vertical" className="mr-2 h-4" />
           <div className="flex flex-1 items-center justify-between">
-            <div>
+            <div className="hidden sm:block">
               <p className="text-sm text-muted-foreground">
                 {getGreeting()}, {user.name?.split(' ')[0]}
               </p>
@@ -286,7 +286,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             </div>
           </div>
         </header>
-        <main className="flex-1 overflow-auto p-6">
+        <main className="flex-1 overflow-auto p-4 md:p-6">
           {children}
         </main>
       </SidebarInset>

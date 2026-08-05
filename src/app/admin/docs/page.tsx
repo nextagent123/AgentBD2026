@@ -78,8 +78,8 @@ function ArchOverviewDiagram({ t }: { t: (k: string) => string }) {
         </div>
       </CardHeader>
       <CardContent>
-        <div className="overflow-x-auto">
-          <svg viewBox="0 0 820 470" className="w-full max-w-[820px] mx-auto" style={{ height: 'auto' }} role="img" aria-label="Three-tier architecture diagram">
+        <div className="overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+          <svg viewBox="0 0 820 470" className="w-full min-w-[640px] max-w-[820px] mx-auto" style={{ height: 'auto' }} role="img" aria-label="Three-tier architecture diagram">
             <defs>
               <marker id="ov-arrow" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto">
                 <polygon points="0,0 8,3 0,6" fill="currentColor" opacity="0.4"/>
@@ -211,7 +211,7 @@ function DataFlowDiagram({ t }: { t: (k: string) => string }) {
       </CardHeader>
       <CardContent>
         {/* Steps as responsive cards */}
-        <div className="grid grid-cols-5 gap-2">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
           {steps.map((step, i) => (
             <div key={step.num} className="relative">
               <div className="rounded-lg border p-3 text-center" style={{ borderTopWidth: 3, borderTopColor: step.color }}>
@@ -223,7 +223,7 @@ function DataFlowDiagram({ t }: { t: (k: string) => string }) {
                 <div className="mt-2 text-[10px] font-mono text-muted-foreground bg-muted rounded px-2 py-0.5 inline-block">{step.model}</div>
               </div>
               {i < steps.length - 1 && (
-                <div className="absolute top-1/2 -right-2 z-10 text-muted-foreground">
+                <div className="absolute top-1/2 -right-2 z-10 text-muted-foreground hidden md:block">
                   <ArrowRight className="h-3 w-3" />
                 </div>
               )}
@@ -718,17 +718,17 @@ export default function DocsPage() {
 
       <Tabs defaultValue="architecture" className="space-y-4">
         <TabsList className="grid w-full grid-cols-3">
-          <TabsTrigger value="architecture" className="gap-2">
-            <Network className="h-4 w-4" />
-            {t('docs.archTab')}
+          <TabsTrigger value="architecture" className="gap-1 sm:gap-2 text-xs sm:text-sm">
+            <Network className="h-4 w-4 shrink-0" />
+            <span className="truncate">{t('docs.archTab')}</span>
           </TabsTrigger>
-          <TabsTrigger value="system" className="gap-2">
-            <Server className="h-4 w-4" />
-            {t('docs.systemTab')}
+          <TabsTrigger value="system" className="gap-1 sm:gap-2 text-xs sm:text-sm">
+            <Server className="h-4 w-4 shrink-0" />
+            <span className="truncate">{t('docs.systemTab')}</span>
           </TabsTrigger>
-          <TabsTrigger value="guide" className="gap-2">
-            <BookOpen className="h-4 w-4" />
-            {t('docs.guideTab')}
+          <TabsTrigger value="guide" className="gap-1 sm:gap-2 text-xs sm:text-sm">
+            <BookOpen className="h-4 w-4 shrink-0" />
+            <span className="truncate">{t('docs.guideTab')}</span>
           </TabsTrigger>
         </TabsList>
 
