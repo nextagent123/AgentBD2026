@@ -35,14 +35,14 @@ NextAgent sử dụng kiến trúc **monolith phân tầng (layered monolith)** 
 ├──────────────┬──────────────┬──────────────┬───────────────────┤
 │              │              │              │                   │
 │ ADMIN API    │ AFFILIATE API│ AUTH API     │ TRACK / WEBHOOK   │
-│ 20 routes    │ 7 routes     │ 6 routes     │ API               │
+│ 34 routes    │ 7 routes     │ 6 routes     │ API               │
 │              │              │              │ 4 routes          │
 ├──────────────┴──────────────┴──────────────┴───────────────────┤
 │                       SERVICE LAYER                              │
 │  Auth · Email · Fraud Detection · Webhook · Notification · Log  │
 ├─────────────────────────────────────────────────────────────────┤
 │                       DATA LAYER                                 │
-│  Prisma ORM v6.16 → PostgreSQL 16 (24 models)                  │
+│  Prisma ORM v6.16 → PostgreSQL 16 (28 models)                  │
 └─────────────────────────────────────────────────────────────────┘
         ↕                                    ↕
    Docker Compose                      Vercel Deploy
@@ -55,7 +55,7 @@ NextAgent sử dụng kiến trúc **monolith phân tầng (layered monolith)** 
 |------|-----------|-----------|
 | **Client** | Giao diện người dùng cho Admin, Affiliate, và tracking endpoint | React 19, Next.js App Router, Tailwind CSS, shadcn/ui |
 | **Middleware** | Xác thực JWT, kiểm tra role (RBAC), rate limiting, CORS | Next.js Middleware, jose, cookie-based auth |
-| **API** | 37+ REST API routes xử lý nghiệp vụ | Next.js API Routes (Route Handlers) |
+| **API** | 51 REST API routes xử lý nghiệp vụ | Next.js API Routes (Route Handlers) |
 | **Service** | Logic nghiệp vụ: email, fraud detection, webhook, audit | TypeScript modules trong `/src/lib/` |
 | **Data** | Truy vấn và quản lý dữ liệu | Prisma ORM → PostgreSQL 16 |
 
@@ -69,7 +69,7 @@ NextAgent sử dụng kiến trúc **monolith phân tầng (layered monolith)** 
 | **React** | UI library — Server & Client Components | v19.2 · RSC |
 | **TypeScript** | Type safety toàn bộ codebase | v5 · strict |
 | **PostgreSQL** | Cơ sở dữ liệu quan hệ chính | v16 · Alpine · Docker |
-| **Prisma ORM** | Data access layer — schema-first | v6.16 · 24 models |
+| **Prisma ORM** | Data access layer — schema-first | v6.16 · 28 models |
 | **JWT (jose)** | Xác thực — cookie-based token | v6.1 · HS256 |
 | **Resend** | Email transactional service | v6.1 · 10 templates |
 | **Tailwind CSS** | Utility-first styling + Radix UI | v3.3 · shadcn/ui |
@@ -213,7 +213,7 @@ Event trigger  →  HMAC Sign (SHA-256 + secret)  →  POST → External URL
 
 ---
 
-## 7. Database Models — 24 Bảng
+## 7. Database Models — 28 Bảng
 
 ### Core — Người dùng & Affiliate
 | Model | Mô tả |
@@ -248,6 +248,7 @@ Event trigger  →  HMAC Sign (SHA-256 + secret)  →  POST → External URL
 | `AuditLog` | Log mọi thao tác admin |
 | `Coupon` | Mã giảm giá (double-sided rewards) |
 | `Resource` | Tài nguyên marketing (banner, logo, doc) |
+| `IntegrationSettings` | Cấu hình tích hợp bên thứ ba |
 
 ### Email & Webhook
 | Model | Mô tả |
