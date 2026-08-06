@@ -9,11 +9,17 @@ const JWT_SECRET = new TextEncoder().encode(
 export async function middleware(request: NextRequest) {
     const { pathname } = request.nextUrl;
 
-    // Demo/UAT mode: bypass all auth
+    // Demo/UAT mode: bypass all auth, support role switching via cookie
     if (process.env.DEMO_MODE === 'true') {
+        const demoRole = request.cookies.get('demo-role')?.value || 'ADMIN';
         const response = NextResponse.next();
-        response.headers.set('x-user-id', 'demo-admin');
-        response.headers.set('x-user-role', 'ADMIN');
+        if (demoRole === 'AFFILIATE') {
+            response.headers.set('x-user-id', 'demo-affiliate');
+            response.headers.set('x-user-role', 'AFFILIATE');
+        } else {
+            response.headers.set('x-user-id', 'demo-admin');
+            response.headers.set('x-user-role', 'ADMIN');
+        }
         return response;
     }
 

@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { DEMO_AFFILIATE_PAYOUTS } from '@/lib/demo-data';
 
 export async function GET(request: NextRequest) {
   try {
+    if (process.env.DEMO_MODE === 'true') {
+      return NextResponse.json(DEMO_AFFILIATE_PAYOUTS);
+    }
+
     const userId = request.headers.get('x-user-id')!;
     
     // Get user from database

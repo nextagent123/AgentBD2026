@@ -1,9 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { DEMO_AFFILIATE_RESOURCES } from '@/lib/demo-data';
 
 // GET: List active resources for affiliates
 export async function GET(request: NextRequest) {
   try {
+    if (process.env.DEMO_MODE === 'true') {
+      return NextResponse.json(DEMO_AFFILIATE_RESOURCES);
+    }
+
     const userId = request.headers.get('x-user-id')!;
     const user = await prisma.user.findUnique({
       where: { id: userId },
@@ -43,6 +48,10 @@ export async function GET(request: NextRequest) {
 // POST: Track download (increment counter)
 export async function POST(request: NextRequest) {
   try {
+    if (process.env.DEMO_MODE === 'true') {
+      return NextResponse.json({ success: true });
+    }
+
     const userId = request.headers.get('x-user-id')!;
     const user = await prisma.user.findUnique({
       where: { id: userId },

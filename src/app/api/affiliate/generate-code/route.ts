@@ -13,6 +13,14 @@ function generateReferralCode(name: string): string {
  */
 export async function POST(request: NextRequest) {
   try {
+    if (process.env.DEMO_MODE === 'true') {
+      return NextResponse.json({
+        success: true,
+        message: 'Referral code already exists',
+        affiliate: { id: 'aff-001', referralCode: 'NGUYENVAN', userId: 'demo-affiliate' },
+      });
+    }
+
     const userId = request.headers.get('x-user-id')!;
     
     // Get user from database

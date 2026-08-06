@@ -16,6 +16,7 @@ services:
       - RESEND_FROM_EMAIL=${RESEND_FROM_EMAIL:-Next Agent <onboarding@resend.dev>}
       - ADMIN_EMAILS=${ADMIN_EMAILS:-}
       - NEXT_PUBLIC_APP_URL=${NEXT_PUBLIC_APP_URL:-https://agentapp.salereport.vn}
+      - DEMO_MODE=${DEMO_MODE:-true}
     depends_on:
       db:
         condition: service_healthy
