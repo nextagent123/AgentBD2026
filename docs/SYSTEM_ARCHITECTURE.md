@@ -13,8 +13,9 @@
 3. [Luồng Referral Tracking](#3-luồng-referral-tracking)
 4. [Luồng Conversion → Commission → Payout](#4-luồng-conversion--commission--payout)
 5. [Luồng Xác thực & Phân quyền](#5-luồng-xác-thực--phân-quyền)
-6. [Hệ thống Webhook hai chiều](#6-hệ-thống-webhook-hai-chiều)
-7. [Database Models](#7-database-models--24-bảng)
+6. [Vai trò Người dùng & Quyền Truy cập](#6-vai-trò-người-dùng--quyền-truy-cập)
+7. [Hệ thống Webhook hai chiều](#7-hệ-thống-webhook-hai-chiều)
+8. [Database Models](#8-database-models--28-bảng)
 
 ---
 
@@ -176,7 +177,115 @@ Mọi request → middleware.ts → JWT verify → Role check → Inject headers
 
 ---
 
-## 6. Hệ thống Webhook hai chiều
+## 6. Vai trò Người dùng & Quyền Truy cập
+
+Hệ thống NextAgent có **4 loại client** nhưng chỉ có **2 vai trò đăng nhập** (login role). Mỗi vai trò có giao diện và quyền truy cập riêng biệt.
+
+### Sơ đồ phân quyền tổng quan
+
+```
+┌─────────────────────────────────────────────────────────────────────────────┐
+│                    4 LOẠI CLIENT — 2 VAI TRÒ ĐĂNG NHẬP                      │
+├─────────────────────────────────────────────────────────────────────────────┤
+│                                                                             │
+│  ┌─ VAI TRÒ 1: ADMIN ──────────────────────────────────────────────────┐   │
+│  │  Quản trị viên hệ thống — Toàn quyền quản lý nền tảng              │   │
+│  │  Login: /login → Cookie auth-token (role: ADMIN)                    │   │
+│  │  Dashboard: /admin · 15 trang · 34 API routes                      │   │
+│  │  Quyền: Quản lý CTV, duyệt referral, tạo payout, cấu hình hệ thống│   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+│                                                                             │
+│  ┌─ VAI TRÒ 2: AFFILIATE (CTV / Cộng tác viên) ──────────────────────┐   │
+│  │  Đối tác phân phối — Quản lý referral & thu nhập cá nhân           │   │
+│  │  Login: /login → Cookie auth-token (role: AFFILIATE)               │   │
+│  │  Dashboard: /affiliate · 7 trang · 7 API routes                    │   │
+│  │  Quyền: Xem hoa hồng, gửi referral, theo dõi thanh toán           │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+│                                                                             │
+│  ┌─ CLIENT 3: NHÀ QUẢNG CÁO (NQC) ──── Không đăng nhập ─────────────┐   │
+│  │  Tương tác qua API: POST /api/webhook/* · POST /api/track/*        │   │
+│  │  Xác thực bằng: API Key hoặc HMAC SHA-256 Signature                │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+│                                                                             │
+│  ┌─ CLIENT 4: KHÁCH HÀNG ──── Không đăng nhập ───────────────────────┐   │
+│  │  Truy cập qua link giới thiệu: /r/[code] → Redirect website NQC   │   │
+│  │  Hệ thống tự set cookie tracking (ref=CODE, 30 ngày)               │   │
+│  └─────────────────────────────────────────────────────────────────────┘   │
+│                                                                             │
+└─────────────────────────────────────────────────────────────────────────────┘
+```
+
+### Admin — Dashboard & Các trang quản trị (15 trang)
+
+| # | Trang | URL | Chức năng |
+|---|-------|-----|-----------|
+| 1 | Dashboard | `/admin` | Tổng quan: doanh thu, CTV, referrals, conversions |
+| 2 | Quản lý Đối tác | `/admin/partners` | Danh sách CTV, duyệt PENDING, xem chi tiết |
+| 3 | Chi tiết Đối tác | `/admin/partners/[id]` | Hồ sơ CTV, thống kê, referrals, commissions |
+| 4 | Quản lý Khách hàng | `/admin/customers` | Danh sách khách hàng từ referral |
+| 5 | Chi tiết Khách hàng | `/admin/customers/[id]` | Thông tin khách hàng, lịch sử giao dịch |
+| 6 | Thanh toán / Payouts | `/admin/payouts` | Tạo đợt chi trả, duyệt, xuất file đối soát |
+| 7 | Hóa đơn | `/admin/invoices` | Quản lý invoice cho mỗi đợt chi trả |
+| 8 | Chương trình CPA | `/admin/programs` | Quản lý chiến dịch CPA (thêm/sửa/tắt) |
+| 9 | Cấu hình Chương trình | `/admin/program-settings` | Cookie duration, payout term, branding |
+| 10 | Báo cáo | `/admin/reports` | Báo cáo doanh thu, chuyển đổi, CTV hiệu suất |
+| 11 | Mã giảm giá | `/admin/coupons` | Quản lý coupon (double-sided rewards) |
+| 12 | Quản lý Email | `/admin/emails` | Cấu hình email templates, xem log gửi |
+| 13 | API Keys & Analytics | `/admin/api-keys` | Tạo/thu hồi API key, xem usage log |
+| 14 | Tài nguyên Marketing | `/admin/resources` | Upload banner, logo, tài liệu cho CTV |
+| 15 | Quản lý Team | `/admin/team` | Thành viên team Admin (OWNER/ADMIN/MANAGER/VIEWER) |
+
+### Affiliate (CTV) — Portal & Các trang cộng tác viên (7 trang)
+
+| # | Trang | URL | Chức năng |
+|---|-------|-----|-----------|
+| 1 | Dashboard | `/affiliate` | Tổng thu nhập, pending, clicks, conversion rate |
+| 2 | Chiến dịch | `/affiliate/campaigns` | Xem & đăng ký chương trình CPA đang hoạt động |
+| 3 | Referrals | `/affiliate/referrals` | Danh sách lead đã giới thiệu, trạng thái |
+| 4 | Thanh toán | `/affiliate/payouts` | Lịch sử chi trả, số dư, pending balance |
+| 5 | Báo cáo | `/affiliate/reports` | Thống kê hiệu suất cá nhân theo thời gian |
+| 6 | Tài nguyên | `/affiliate/resources` | Banner, tài liệu marketing từ Admin |
+| 7 | Cài đặt | `/affiliate/settings` | Thông tin cá nhân, tài khoản ngân hàng |
+
+### NQC (Nhà quảng cáo) — Tương tác qua API
+
+Nhà quảng cáo không có giao diện đăng nhập. Họ tương tác với NextAgent thông qua:
+
+| Endpoint | Phương thức | Xác thực | Mục đích |
+|----------|-------------|----------|----------|
+| `/api/track/referral` | POST | API Key | Ghi nhận lead/referral mới |
+| `/api/track/conversion` | POST | API Key | Ghi nhận sự kiện chuyển đổi |
+| `/api/webhook/conversion` | POST | API Key \| HMAC | Thông báo đơn hàng thành công |
+| `/api/webhook/refund` | POST | API Key \| HMAC | Thông báo hoàn tiền/hủy đơn |
+
+### Khách hàng — Chỉ truy cập qua link giới thiệu
+
+Khách hàng truy cập qua link CTV chia sẻ (ví dụ: `/r/ABC123`). Hệ thống tự động:
+- Set cookie tracking `ref=ABC123` (thời hạn 30 ngày, last-click attribution)
+- Redirect sang website nhà quảng cáo (HTTP 302)
+- Không yêu cầu đăng ký hay đăng nhập trên NextAgent
+
+### Chế độ Demo — Chuyển đổi vai trò
+
+Khi biến môi trường `DEMO_MODE=true`, hệ thống bỏ qua xác thực JWT và sử dụng dữ liệu mẫu. Hỗ trợ chuyển đổi giữa các vai trò qua cookie `demo-role`:
+
+```
+Chuyển vai trò Demo
+───────────────────
+GET /api/auth/demo-switch?role=ADMIN      → Set cookie demo-role=ADMIN     → Redirect /admin
+GET /api/auth/demo-switch?role=AFFILIATE  → Set cookie demo-role=AFFILIATE → Redirect /affiliate
+```
+
+| Demo User | ID | Email | Vai trò | Dashboard |
+|-----------|----|-------|---------|-----------|
+| Demo Admin | `demo-admin` | admin@nextagent.demo | ADMIN | `/admin` |
+| Demo CTV | `demo-affiliate` | minh.nv@gmail.com | AFFILIATE | `/affiliate` |
+
+> **Dữ liệu mẫu:** Chế độ demo cung cấp đầy đủ dữ liệu giả lập — 8 chương trình CPA, 14 đối tác (156 tổng), 34.520 referrals, lịch sử thanh toán, tài nguyên marketing — để trải nghiệm toàn bộ tính năng mà không cần database thực.
+
+---
+
+## 7. Hệ thống Webhook hai chiều
 
 ### Inbound (NQC → NextAgent)
 
@@ -213,7 +322,7 @@ Event trigger  →  HMAC Sign (SHA-256 + secret)  →  POST → External URL
 
 ---
 
-## 7. Database Models — 28 Bảng
+## 8. Database Models — 28 Bảng
 
 ### Core — Người dùng & Affiliate
 | Model | Mô tả |
