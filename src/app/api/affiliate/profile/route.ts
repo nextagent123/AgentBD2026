@@ -1,8 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
+import { DEMO_AFFILIATE_PROFILE } from '@/lib/demo-data';
 
 export async function GET(request: NextRequest) {
   try {
+    if (process.env.DEMO_MODE === 'true') {
+      return NextResponse.json(DEMO_AFFILIATE_PROFILE);
+    }
+
     const userId = request.headers.get('x-user-id')!;
 
     // Get user from database to ensure they still exist and get latest data
@@ -126,6 +131,10 @@ export async function GET(request: NextRequest) {
 
 export async function PUT(request: NextRequest) {
   try {
+    if (process.env.DEMO_MODE === 'true') {
+      return NextResponse.json({ success: true, message: 'Profile updated successfully (demo)' });
+    }
+
     const userId = request.headers.get('x-user-id')!;
 
     // Get user from database

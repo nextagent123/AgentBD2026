@@ -8,8 +8,21 @@ const JWT_SECRET = new TextEncoder().encode(
 
 export async function GET(request: NextRequest) {
   try {
-    // Demo/UAT mode: return mock admin user
+    // Demo/UAT mode: return mock user based on demo-role cookie
     if (process.env.DEMO_MODE === 'true') {
+      const demoRole = request.cookies.get('demo-role')?.value || 'ADMIN';
+      if (demoRole === 'AFFILIATE') {
+        return NextResponse.json({
+          user: {
+            id: 'demo-affiliate',
+            email: 'minh.nv@gmail.com',
+            name: 'Nguyen Van Minh',
+            role: 'AFFILIATE',
+            hasAffiliate: true,
+            profilePicture: null,
+          }
+        });
+      }
       return NextResponse.json({
         user: {
           id: 'demo-admin',

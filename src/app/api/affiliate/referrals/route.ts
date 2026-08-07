@@ -3,6 +3,15 @@ import { prisma } from '@/lib/prisma';
 
 export async function POST(request: NextRequest) {
   try {
+    if (process.env.DEMO_MODE === 'true') {
+      const body = await request.json();
+      return NextResponse.json({
+        success: true,
+        message: 'Referral submitted successfully (demo)',
+        referral: { id: `ref-demo-${Date.now()}`, ...body, status: 'PENDING', createdAt: new Date().toISOString() },
+      });
+    }
+
     const userId = request.headers.get('x-user-id')!;
 
     // Get user from database
@@ -82,6 +91,11 @@ export async function POST(request: NextRequest) {
 
 export async function GET(request: NextRequest) {
   try {
+    if (process.env.DEMO_MODE === 'true') {
+      const { DEMO_REFERRALS } = await import('@/lib/demo-data');
+      return NextResponse.json({ success: true, referrals: DEMO_REFERRALS.slice(0, 20) });
+    }
+
     const userId = request.headers.get('x-user-id')!;
 
     // Get user from database

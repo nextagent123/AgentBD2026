@@ -477,6 +477,79 @@ export const DEMO_ANALYTICS = {
   period: 'Last 30 days',
 };
 
+// ── Affiliate Portal demo data ──
+
+export const DEMO_AFFILIATE_USER = {
+  id: 'demo-affiliate',
+  name: 'Nguyen Van Minh',
+  email: 'minh.nv@gmail.com',
+  role: 'AFFILIATE',
+};
+
+export const DEMO_AFFILIATE_DETAIL = {
+  id: 'aff-001',
+  userId: 'demo-affiliate',
+  referralCode: 'NGUYENVAN',
+  websiteUrl: 'https://taichinhnhanh.vn',
+  status: 'ACTIVE',
+  balanceCents: 1250000000,
+  totalEarnedCents: 4560000000,
+  totalPaidCents: 3310000000,
+  payoutDetails: {
+    company: 'Tài Chính Nhanh JSC',
+    country: 'VN',
+    paymentMethod: 'bank_transfer',
+    bankName: 'Vietcombank',
+    accountNumber: '0071001234567',
+    accountHolder: 'NGUYEN VAN MINH',
+  },
+  createdAt: daysAgo(180),
+  updatedAt: daysAgo(1),
+};
+
+export const DEMO_AFFILIATE_PROFILE = {
+  success: true,
+  user: DEMO_AFFILIATE_USER,
+  affiliate: DEMO_AFFILIATE_DETAIL,
+  stats: {
+    totalEarnings: 4560000000,
+    pendingEarnings: 875000000,
+    pendingEarningsList: 24,
+    nextMaturesAt: new Date(Date.now() + 12 * 86400000).toISOString(),
+    totalCommissions: 312,
+    pendingCommissions: 24,
+    totalConversions: 285,
+    totalClicks: 8420,
+    conversionRate: 3.38,
+  },
+  referrals: generateReferrals(20).filter((_, i) => i < 10),
+  conversions: [],
+  commissions: [],
+  currencySymbol: '₫',
+};
+
+export const DEMO_AFFILIATE_PAYOUTS = {
+  success: true,
+  payouts: [
+    { id: 'po-001', amount: 850000000, status: 'COMPLETED', method: 'BANK_TRANSFER', createdAt: daysAgo(15), paidAt: daysAgo(13) },
+    { id: 'po-002', amount: 720000000, status: 'COMPLETED', method: 'BANK_TRANSFER', createdAt: daysAgo(45), paidAt: daysAgo(43) },
+    { id: 'po-003', amount: 640000000, status: 'COMPLETED', method: 'BANK_TRANSFER', createdAt: daysAgo(75), paidAt: daysAgo(72) },
+    { id: 'po-004', amount: 560000000, status: 'COMPLETED', method: 'BANK_TRANSFER', createdAt: daysAgo(105), paidAt: daysAgo(102) },
+    { id: 'po-005', amount: 540000000, status: 'COMPLETED', method: 'BANK_TRANSFER', createdAt: daysAgo(135), paidAt: daysAgo(133) },
+  ],
+};
+
+export const DEMO_AFFILIATE_RESOURCES = {
+  success: true,
+  resources: [
+    { id: 'res-001', title: 'Banner TPBank - Thẻ tín dụng', description: 'Banner quảng cáo TPBank kích thước 728x90', type: 'BANNER', fileUrl: '#', fileName: 'tpbank-banner-728x90.png', fileSize: 45000, mimeType: 'image/png', category: 'Thẻ tín dụng', downloads: 234, createdAt: daysAgo(30) },
+    { id: 'res-002', title: 'Landing Page Template - Vay tín chấp', description: 'Template landing page cho chiến dịch vay tín chấp', type: 'DOCUMENT', fileUrl: '#', fileName: 'landing-page-template.html', fileSize: 128000, mimeType: 'text/html', category: 'Vay tín chấp', downloads: 89, createdAt: daysAgo(25) },
+    { id: 'res-003', title: 'Logo VPBank NEO', description: 'Logo VPBank NEO chính thức, định dạng SVG + PNG', type: 'LOGO', fileUrl: '#', fileName: 'vpbank-neo-logo.zip', fileSize: 256000, mimeType: 'application/zip', category: 'Tài khoản ngân hàng', downloads: 156, createdAt: daysAgo(20) },
+    { id: 'res-004', title: 'Hướng dẫn chiến dịch MB Bank', description: 'Tài liệu hướng dẫn chi tiết chạy chiến dịch MB Bank', type: 'DOCUMENT', fileUrl: '#', fileName: 'mbbank-campaign-guide.pdf', fileSize: 512000, mimeType: 'application/pdf', category: 'Tài khoản ngân hàng', downloads: 67, createdAt: daysAgo(15) },
+    { id: 'res-005', title: 'Banner FE Credit - Social Media', description: 'Bộ banner quảng cáo FE Credit cho Facebook & Zalo', type: 'BANNER', fileUrl: '#', fileName: 'fecredit-social-banners.zip', fileSize: 890000, mimeType: 'application/zip', category: 'Vay tín chấp', downloads: 198, createdAt: daysAgo(10) },
+  ],
+};
+
 export const DEMO_EMPTY_LIST = {
   success: true,
   data: [],
