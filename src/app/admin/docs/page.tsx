@@ -472,6 +472,509 @@ function PageStructure({ t }: { t: (k: string) => string }) {
   );
 }
 
+/* ─── Referral Tracking Flow (from artifact section 3) ─── */
+
+function ReferralTrackingFlow() {
+  const steps = [
+    { num: '1', title: 'CTV chia sẻ link', desc: '/r/ABC123', color: '#8b5cf6', borderColor: 'border-violet-500' },
+    { num: '2', title: 'Khách click', desc: '/r/[code] route', color: '#8b5cf6', borderColor: 'border-violet-500' },
+    { num: '3', title: 'Set Cookie', desc: 'ref=ABC123 · 30 ngày', color: '#22d3ee', borderColor: 'border-cyan-500' },
+    { num: '4', title: 'Redirect', desc: '302 → Website NQC', color: '#d97706', borderColor: 'border-amber-500' },
+    { num: '5', title: 'Khách đăng ký', desc: 'Form submit', color: '#d97706', borderColor: 'border-amber-500' },
+    { num: '6', title: 'Tạo Referral', desc: 'status: PENDING', color: '#059669', borderColor: 'border-emerald-500' },
+  ];
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-violet-100 dark:bg-violet-900/30">
+            <Link className="h-5 w-5 text-violet-600" />
+          </div>
+          <div>
+            <CardTitle className="text-base">Luồng Referral Tracking</CardTitle>
+            <CardDescription>Từ lúc CTV chia sẻ link đến khi hệ thống ghi nhận click và tạo lead</CardDescription>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2">
+          {steps.map((step, i) => (
+            <div key={step.num} className="relative">
+              <div className={`rounded-lg border ${step.borderColor} p-3 text-center`} style={{ borderTopWidth: 3, borderTopColor: step.color }}>
+                <div className="text-[10px] font-bold uppercase tracking-wider mb-1" style={{ color: step.color }}>
+                  Bước {step.num}
+                </div>
+                <div className="text-xs font-semibold">{step.title}</div>
+                <div className="text-[10px] text-muted-foreground mt-0.5 font-mono">{step.desc}</div>
+              </div>
+              {i < steps.length - 1 && (
+                <div className="absolute top-1/2 -right-2 z-10 text-muted-foreground hidden md:block">
+                  <ArrowRight className="h-3 w-3" />
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* Fraud detection & tracking data */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="rounded-lg border border-red-200 dark:border-red-900 bg-red-50/50 dark:bg-red-950/20 px-4 py-3">
+            <div className="text-[10px] font-bold text-red-600 uppercase tracking-wider mb-1">Fraud Check</div>
+            <div className="text-xs text-muted-foreground">Bot detection · IP rate limit (10/hr) · Cookie stuffing check · Risk score 0–100</div>
+          </div>
+          <div className="rounded-lg border border-cyan-200 dark:border-cyan-900 bg-cyan-50/50 dark:bg-cyan-950/20 px-4 py-3">
+            <div className="text-[10px] font-bold text-cyan-600 uppercase tracking-wider mb-1">Tracking Data</div>
+            <div className="text-xs text-muted-foreground">IP Address · User Agent · Referer · Referral Code · Timestamp · Page URL</div>
+          </div>
+        </div>
+
+        <div className="rounded-lg border border-dashed p-3 text-center">
+          <p className="text-xs text-muted-foreground">
+            Cookie duration: <span className="font-mono font-semibold">30 ngày</span>. Nếu khách đã có cookie từ CTV khác, cookie mới sẽ ghi đè <span className="font-semibold">(last-click attribution)</span>.
+          </p>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ─── Conversion → Commission → Payout Flow (from artifact section 4) ─── */
+
+function ConversionPayoutFlow() {
+  const phases = [
+    {
+      label: 'PHASE 1 — GHI NHẬN',
+      color: '#d97706',
+      bgColor: 'bg-amber-50/50 dark:bg-amber-950/20',
+      borderColor: 'border-amber-200 dark:border-amber-900',
+      steps: [
+        { title: 'NQC gửi', desc: 'POST /webhook', col: '#d97706' },
+        { title: 'Verify Auth', desc: 'API Key | HMAC sig', col: '#ef4444' },
+        { title: 'Tìm Affiliate', desc: 'referral_code lookup', col: '#8b5cf6' },
+        { title: 'Tạo Conversion', desc: 'status: PENDING', col: '#059669' },
+        { title: 'Tạo Commission', desc: '= CPA × 70% · PENDING', col: '#22d3ee' },
+      ],
+    },
+    {
+      label: 'PHASE 2 — XỬ LÝ & HOLD',
+      color: '#22d3ee',
+      bgColor: 'bg-cyan-50/50 dark:bg-cyan-950/20',
+      borderColor: 'border-cyan-200 dark:border-cyan-900',
+      steps: [
+        { title: 'Hold 30 ngày', desc: 'commissionHoldDays', col: '#22d3ee' },
+        { title: 'Fraud Detection', desc: 'riskScore 0–100', col: '#ef4444' },
+        { title: 'NQC xác nhận', desc: '✓ hợp lệ | ✗ reject', col: '#d97706' },
+        { title: 'Đối soát nội bộ', desc: 'CPA vs Commission', col: '#22d3ee' },
+        { title: 'Mature', desc: '→ APPROVED', col: '#059669' },
+      ],
+    },
+    {
+      label: 'PHASE 3 — DUYỆT & CHI TRẢ',
+      color: '#059669',
+      bgColor: 'bg-emerald-50/50 dark:bg-emerald-950/20',
+      borderColor: 'border-emerald-200 dark:border-emerald-900',
+      steps: [
+        { title: 'Admin duyệt', desc: 'select commissions', col: '#22d3ee' },
+        { title: 'Tạo Payout', desc: 'PROCESSING', col: '#059669' },
+        { title: 'Xuất file đối soát', desc: 'CSV: CTV, NH, STK, $', col: '#d97706' },
+        { title: 'Chuyển khoản', desc: 'Bank Transfer', col: '#059669' },
+        { title: 'CTV nhận tiền ✓', desc: 'status: PAID', col: '#059669' },
+      ],
+    },
+  ];
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-amber-100 dark:bg-amber-900/30">
+            <DollarSign className="h-5 w-5 text-amber-600" />
+          </div>
+          <div>
+            <CardTitle className="text-base">Luồng Conversion → Commission → Payout</CardTitle>
+            <CardDescription>Từ khi NQC gửi webhook đến khi CTV nhận tiền — 3 giai đoạn</CardDescription>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {phases.map((phase) => (
+          <div key={phase.label} className={`rounded-lg border ${phase.borderColor} ${phase.bgColor} p-4`}>
+            <div className="text-[10px] font-bold uppercase tracking-wider mb-3 font-mono" style={{ color: phase.color }}>
+              {phase.label}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2">
+              {phase.steps.map((step, i) => (
+                <div key={i} className="relative">
+                  <div className="rounded-lg border bg-background p-2.5 text-center" style={{ borderTopWidth: 3, borderTopColor: step.col }}>
+                    <div className="text-xs font-semibold">{step.title}</div>
+                    <div className="text-[10px] text-muted-foreground mt-0.5 font-mono">{step.desc}</div>
+                  </div>
+                  {i < phase.steps.length - 1 && (
+                    <div className="absolute top-1/2 -right-2 z-10 text-muted-foreground hidden md:block">
+                      <ArrowRight className="h-3 w-3" />
+                    </div>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        ))}
+
+        {/* Refund branch */}
+        <div className="flex justify-center">
+          <div className="rounded-lg border border-red-200 dark:border-red-900 bg-red-50/50 dark:bg-red-950/20 px-6 py-2.5 text-center">
+            <div className="text-xs font-bold text-red-600">Hoàn tiền → CLAWBACK</div>
+            <div className="text-[10px] text-muted-foreground mt-0.5">NQC gửi webhook refund → Commission bị thu hồi, balance CTV giảm</div>
+          </div>
+        </div>
+
+        {/* Important note */}
+        <div className="rounded-lg border border-blue-200 dark:border-blue-900 bg-blue-50/50 dark:bg-blue-950/20 px-4 py-3">
+          <p className="text-xs text-muted-foreground">
+            <span className="font-bold text-blue-600">Quan trọng:</span> Balance CTV không tăng khi tạo Commission mà chỉ tăng khi chuyển từ{' '}
+            <code className="bg-muted px-1 rounded text-[10px]">PENDING → APPROVED</code> (sau kỳ hold 30 ngày). Điều này bảo vệ hệ thống khỏi trường hợp hoàn tiền.
+          </p>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ─── User Roles & Demo Switching (from artifact section 6) ─── */
+
+function UserRolesSection() {
+  const adminPages = [
+    { name: 'Dashboard', url: '/admin', desc: 'Tổng quan doanh thu, CTV, referrals, conversions' },
+    { name: 'Quản lý Đối tác', url: '/admin/partners', desc: 'Danh sách CTV, duyệt PENDING, xem chi tiết' },
+    { name: 'Chi tiết Đối tác', url: '/admin/partners/[id]', desc: 'Hồ sơ CTV, thống kê, referrals, commissions' },
+    { name: 'Quản lý Khách hàng', url: '/admin/customers', desc: 'Danh sách khách hàng từ referral' },
+    { name: 'Thanh toán', url: '/admin/payouts', desc: 'Tạo đợt chi trả, duyệt, xuất file đối soát' },
+    { name: 'Hóa đơn', url: '/admin/invoices', desc: 'Quản lý invoice cho mỗi đợt chi trả' },
+    { name: 'Chương trình CPA', url: '/admin/programs', desc: 'Quản lý chiến dịch CPA (thêm/sửa/tắt)' },
+    { name: 'Báo cáo', url: '/admin/reports', desc: 'Báo cáo doanh thu, chuyển đổi, hiệu suất' },
+    { name: 'Mã giảm giá', url: '/admin/coupons', desc: 'Quản lý coupon (double-sided rewards)' },
+    { name: 'Email', url: '/admin/emails', desc: 'Cấu hình email templates, xem log gửi' },
+    { name: 'API Keys', url: '/admin/api-keys', desc: 'Tạo/thu hồi API key, xem usage log' },
+    { name: 'Tài nguyên', url: '/admin/resources', desc: 'Upload banner, logo, tài liệu cho CTV' },
+    { name: 'Quản lý Team', url: '/admin/team', desc: 'Thành viên team (OWNER/ADMIN/MANAGER/VIEWER)' },
+    { name: 'Cài đặt', url: '/admin/program-settings', desc: 'Cookie duration, payout term, branding' },
+    { name: 'Tài liệu', url: '/admin/docs', desc: 'Tài liệu kiến trúc & hướng dẫn sử dụng' },
+  ];
+
+  const affiliatePages = [
+    { name: 'Dashboard', url: '/affiliate', desc: 'Tổng thu nhập, pending, clicks, conversion rate' },
+    { name: 'Chiến dịch', url: '/affiliate/campaigns', desc: 'Xem & đăng ký chương trình CPA' },
+    { name: 'Referrals', url: '/affiliate/referrals', desc: 'Danh sách lead đã giới thiệu, trạng thái' },
+    { name: 'Thanh toán', url: '/affiliate/payouts', desc: 'Lịch sử chi trả, số dư, pending balance' },
+    { name: 'Báo cáo', url: '/affiliate/reports', desc: 'Thống kê hiệu suất cá nhân' },
+    { name: 'Tài nguyên', url: '/affiliate/resources', desc: 'Banner, tài liệu marketing từ Admin' },
+    { name: 'Cài đặt', url: '/affiliate/settings', desc: 'Thông tin cá nhân, tài khoản ngân hàng' },
+  ];
+
+  const nqcEndpoints = [
+    { endpoint: '/api/track/referral', method: 'POST', auth: 'API Key', desc: 'Ghi nhận lead/referral mới' },
+    { endpoint: '/api/track/conversion', method: 'POST', auth: 'API Key', desc: 'Ghi nhận sự kiện chuyển đổi' },
+    { endpoint: '/api/webhook/conversion', method: 'POST', auth: 'API Key | HMAC', desc: 'Đơn hàng thành công' },
+    { endpoint: '/api/webhook/refund', method: 'POST', auth: 'API Key | HMAC', desc: 'Hoàn tiền / hủy đơn' },
+  ];
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-emerald-100 dark:bg-emerald-900/30">
+            <Users className="h-5 w-5 text-emerald-600" />
+          </div>
+          <div>
+            <CardTitle className="text-base">Vai trò Người dùng & Quyền Truy cập</CardTitle>
+            <CardDescription>4 loại client, 2 vai trò đăng nhập — chuyển đổi demo qua endpoint</CardDescription>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-5">
+        {/* 4 client types overview */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div className="rounded-lg border p-3 text-center" style={{ borderTopWidth: 3, borderTopColor: '#3b82f6' }}>
+            <div className="text-xs font-bold">Admin Dashboard</div>
+            <div className="text-[10px] text-muted-foreground">15 trang · JWT login</div>
+            <Badge className="mt-1 bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 text-[9px]">ĐĂNG NHẬP</Badge>
+          </div>
+          <div className="rounded-lg border p-3 text-center" style={{ borderTopWidth: 3, borderTopColor: '#059669' }}>
+            <div className="text-xs font-bold">Affiliate Portal</div>
+            <div className="text-[10px] text-muted-foreground">7 trang · JWT login</div>
+            <Badge className="mt-1 bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-300 text-[9px]">ĐĂNG NHẬP</Badge>
+          </div>
+          <div className="rounded-lg border p-3 text-center" style={{ borderTopWidth: 3, borderTopColor: '#d97706' }}>
+            <div className="text-xs font-bold">Nhà Quảng Cáo</div>
+            <div className="text-[10px] text-muted-foreground">API only · API Key</div>
+            <Badge variant="outline" className="mt-1 text-[9px]">KHÔNG ĐĂNG NHẬP</Badge>
+          </div>
+          <div className="rounded-lg border p-3 text-center" style={{ borderTopWidth: 3, borderTopColor: '#8b5cf6' }}>
+            <div className="text-xs font-bold">Khách hàng</div>
+            <div className="text-[10px] text-muted-foreground">/r/[code] redirect</div>
+            <Badge variant="outline" className="mt-1 text-[9px]">KHÔNG ĐĂNG NHẬP</Badge>
+          </div>
+        </div>
+
+        {/* Admin pages table */}
+        <div>
+          <div className="text-[10px] font-bold text-blue-600 uppercase tracking-wider mb-2 font-mono">ADMIN DASHBOARD — 15 TRANG · 34 API ROUTES</div>
+          <div className="rounded-lg border overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="bg-muted/50">
+                    <th className="text-left px-3 py-2 font-semibold">#</th>
+                    <th className="text-left px-3 py-2 font-semibold">Trang</th>
+                    <th className="text-left px-3 py-2 font-semibold">URL</th>
+                    <th className="text-left px-3 py-2 font-semibold">Chức năng</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {adminPages.map((page, i) => (
+                    <tr key={i} className="border-t hover:bg-muted/30">
+                      <td className="px-3 py-1.5 text-muted-foreground">{i + 1}</td>
+                      <td className="px-3 py-1.5 font-medium">{page.name}</td>
+                      <td className="px-3 py-1.5 font-mono text-[10px] text-blue-600">{page.url}</td>
+                      <td className="px-3 py-1.5 text-muted-foreground">{page.desc}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        {/* Affiliate pages table */}
+        <div>
+          <div className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mb-2 font-mono">AFFILIATE (CTV) PORTAL — 7 TRANG · 7 API ROUTES</div>
+          <div className="rounded-lg border overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="bg-muted/50">
+                    <th className="text-left px-3 py-2 font-semibold">#</th>
+                    <th className="text-left px-3 py-2 font-semibold">Trang</th>
+                    <th className="text-left px-3 py-2 font-semibold">URL</th>
+                    <th className="text-left px-3 py-2 font-semibold">Chức năng</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {affiliatePages.map((page, i) => (
+                    <tr key={i} className="border-t hover:bg-muted/30">
+                      <td className="px-3 py-1.5 text-muted-foreground">{i + 1}</td>
+                      <td className="px-3 py-1.5 font-medium">{page.name}</td>
+                      <td className="px-3 py-1.5 font-mono text-[10px] text-emerald-600">{page.url}</td>
+                      <td className="px-3 py-1.5 text-muted-foreground">{page.desc}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        {/* NQC API endpoints */}
+        <div>
+          <div className="text-[10px] font-bold text-amber-600 uppercase tracking-wider mb-2 font-mono">NHÀ QUẢNG CÁO (NQC) — API ENDPOINTS</div>
+          <div className="rounded-lg border overflow-hidden">
+            <div className="overflow-x-auto">
+              <table className="w-full text-xs">
+                <thead>
+                  <tr className="bg-muted/50">
+                    <th className="text-left px-3 py-2 font-semibold">Endpoint</th>
+                    <th className="text-left px-3 py-2 font-semibold">Method</th>
+                    <th className="text-left px-3 py-2 font-semibold">Xác thực</th>
+                    <th className="text-left px-3 py-2 font-semibold">Mục đích</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {nqcEndpoints.map((ep, i) => (
+                    <tr key={i} className="border-t hover:bg-muted/30">
+                      <td className="px-3 py-1.5 font-mono text-[10px] text-amber-600">{ep.endpoint}</td>
+                      <td className="px-3 py-1.5 font-mono">{ep.method}</td>
+                      <td className="px-3 py-1.5 text-muted-foreground">{ep.auth}</td>
+                      <td className="px-3 py-1.5 text-muted-foreground">{ep.desc}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        {/* Demo mode switching */}
+        <div className="rounded-lg border border-dashed border-amber-300 dark:border-amber-800 bg-amber-50/50 dark:bg-amber-950/20 p-4">
+          <div className="text-[10px] font-bold text-amber-600 uppercase tracking-wider mb-2 font-mono">CHẾ ĐỘ DEMO — CHUYỂN ĐỔI VAI TRÒ (DEMO_MODE=true)</div>
+          <p className="text-xs text-muted-foreground mb-3">
+            Chuyển vai trò bằng endpoint, hệ thống set cookie <code className="bg-muted px-1 rounded text-[10px]">demo-role</code> và redirect sang dashboard tương ứng:
+          </p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
+            <div className="rounded-lg border bg-background px-4 py-2.5 flex items-center justify-between" style={{ borderLeftWidth: 3, borderLeftColor: '#3b82f6' }}>
+              <code className="text-[10px] text-blue-600">GET /api/auth/demo-switch?role=ADMIN</code>
+              <span className="text-[10px] text-muted-foreground">→ /admin</span>
+            </div>
+            <div className="rounded-lg border bg-background px-4 py-2.5 flex items-center justify-between" style={{ borderLeftWidth: 3, borderLeftColor: '#059669' }}>
+              <code className="text-[10px] text-emerald-600">GET /api/auth/demo-switch?role=AFFILIATE</code>
+              <span className="text-[10px] text-muted-foreground">→ /affiliate</span>
+            </div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ─── Webhook Bidirectional System (from artifact section 7) ─── */
+
+function WebhookSystemSection() {
+  const outboundEvents = [
+    { event: 'affiliate.created', trigger: 'CTV mới đăng ký' },
+    { event: 'affiliate.approved', trigger: 'Admin duyệt CTV' },
+    { event: 'referral.submitted', trigger: 'Lead mới được gửi' },
+    { event: 'referral.approved', trigger: 'Admin duyệt referral' },
+    { event: 'commission.created', trigger: 'Hoa hồng mới được tạo' },
+    { event: 'commission.approved', trigger: 'Hoa hồng qua kỳ hold, được duyệt' },
+    { event: 'commission.paid', trigger: 'Hoa hồng đã thanh toán' },
+    { event: 'payout.completed', trigger: 'Đợt chi trả hoàn tất' },
+  ];
+
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-cyan-100 dark:bg-cyan-900/30">
+            <Webhook className="h-5 w-5 text-cyan-600" />
+          </div>
+          <div>
+            <CardTitle className="text-base">Hệ thống Webhook hai chiều</CardTitle>
+            <CardDescription>Nhận webhook từ NQC (conversion, refund) và gửi webhook ra hệ thống bên ngoài</CardDescription>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent className="space-y-4">
+        {/* Inbound */}
+        <div className="rounded-lg border border-amber-200 dark:border-amber-900 bg-amber-50/50 dark:bg-amber-950/20 p-4">
+          <div className="text-[10px] font-bold text-amber-600 uppercase tracking-wider mb-3 font-mono">INBOUND (NQC → NEXTAGENT)</div>
+          <div className="flex items-center gap-2 overflow-x-auto">
+            {[
+              { title: 'Nhà quảng cáo', desc: 'POST + HMAC sig', col: '#d97706' },
+              { title: 'Auth Check', desc: 'API Key | SHA-256', col: '#ef4444' },
+              { title: 'Process', desc: '/webhook/*', col: '#22d3ee' },
+            ].map((step, i) => (
+              <React.Fragment key={i}>
+                <div className="rounded-lg border px-4 py-3 min-w-[130px] text-center shrink-0" style={{ borderTopWidth: 3, borderTopColor: step.col }}>
+                  <div className="text-xs font-bold">{step.title}</div>
+                  <div className="text-[10px] text-muted-foreground font-mono">{step.desc}</div>
+                </div>
+                {i < 2 && <ArrowRight className="h-3 w-3 text-muted-foreground shrink-0" />}
+              </React.Fragment>
+            ))}
+            <ArrowRight className="h-3 w-3 text-muted-foreground shrink-0" />
+            <div className="text-[10px] text-muted-foreground shrink-0">→ Conversion / Clawback</div>
+          </div>
+        </div>
+
+        {/* Outbound */}
+        <div className="rounded-lg border border-emerald-200 dark:border-emerald-900 bg-emerald-50/50 dark:bg-emerald-950/20 p-4">
+          <div className="text-[10px] font-bold text-emerald-600 uppercase tracking-wider mb-3 font-mono">OUTBOUND (NEXTAGENT → EXTERNAL)</div>
+          <div className="flex items-center gap-2 overflow-x-auto mb-3">
+            {[
+              { title: 'Event trigger', desc: '12 event types', col: '#059669' },
+              { title: 'HMAC Sign', desc: 'SHA-256 + secret', col: '#8b5cf6' },
+              { title: 'POST', desc: '→ External URL', col: '#3b82f6' },
+            ].map((step, i) => (
+              <React.Fragment key={i}>
+                <div className="rounded-lg border px-4 py-3 min-w-[130px] text-center shrink-0" style={{ borderTopWidth: 3, borderTopColor: step.col }}>
+                  <div className="text-xs font-bold">{step.title}</div>
+                  <div className="text-[10px] text-muted-foreground font-mono">{step.desc}</div>
+                </div>
+                {i < 2 && <ArrowRight className="h-3 w-3 text-muted-foreground shrink-0" />}
+              </React.Fragment>
+            ))}
+          </div>
+          <div className="grid grid-cols-3 gap-2 text-[10px] text-muted-foreground">
+            <span>SSRF protection (block private IPs)</span>
+            <span>Auto-disable sau 10 failures</span>
+            <span>Timeout: 30s · Log mọi request</span>
+          </div>
+        </div>
+
+        {/* Outbound events table */}
+        <div className="rounded-lg border overflow-hidden">
+          <div className="overflow-x-auto">
+            <table className="w-full text-xs">
+              <thead>
+                <tr className="bg-muted/50">
+                  <th className="text-left px-3 py-2 font-semibold">Outbound Event</th>
+                  <th className="text-left px-3 py-2 font-semibold">Trigger khi</th>
+                </tr>
+              </thead>
+              <tbody>
+                {outboundEvents.map((ev, i) => (
+                  <tr key={i} className="border-t hover:bg-muted/30">
+                    <td className="px-3 py-1.5 font-mono text-[10px] text-cyan-600">{ev.event}</td>
+                    <td className="px-3 py-1.5 text-muted-foreground">{ev.trigger}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
+/* ─── Revenue Split Card ─── */
+
+function RevenueSplitCard() {
+  return (
+    <Card>
+      <CardHeader>
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-green-100 dark:bg-green-900/30">
+            <PieChart className="h-5 w-5 text-green-600" />
+          </div>
+          <div>
+            <CardTitle className="text-base">Mô hình Chia sẻ Doanh thu</CardTitle>
+            <CardDescription>Tỷ lệ phân chia hoa hồng mặc định giữa nền tảng và CTV</CardDescription>
+          </div>
+        </div>
+      </CardHeader>
+      <CardContent>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="rounded-xl border-2 border-emerald-300 dark:border-emerald-800 bg-emerald-50/50 dark:bg-emerald-950/20 p-5 text-center">
+            <div className="text-4xl font-bold text-emerald-600 tabular-nums">70%</div>
+            <div className="text-sm font-semibold mt-1">CTV (Affiliate)</div>
+            <div className="text-xs text-muted-foreground mt-1">Thu nhập từ hoa hồng, thanh toán NET-15</div>
+          </div>
+          <div className="rounded-xl border-2 border-blue-300 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-950/20 p-5 text-center">
+            <div className="text-4xl font-bold text-blue-600 tabular-nums">30%</div>
+            <div className="text-sm font-semibold mt-1">NextAgent (Platform)</div>
+            <div className="text-xs text-muted-foreground mt-1">Phí nền tảng, vận hành, hỗ trợ kỹ thuật</div>
+          </div>
+        </div>
+        <div className="mt-4 grid grid-cols-3 gap-3 text-center">
+          <div className="rounded-lg border p-3">
+            <div className="text-sm font-bold tabular-nums">NET-15</div>
+            <div className="text-[10px] text-muted-foreground">Kỳ thanh toán</div>
+          </div>
+          <div className="rounded-lg border p-3">
+            <div className="text-sm font-bold tabular-nums">1.000.000₫</div>
+            <div className="text-[10px] text-muted-foreground">Ngưỡng tối thiểu</div>
+          </div>
+          <div className="rounded-lg border p-3">
+            <div className="text-sm font-bold tabular-nums">30 ngày</div>
+            <div className="text-[10px] text-muted-foreground">Hold period</div>
+          </div>
+        </div>
+      </CardContent>
+    </Card>
+  );
+}
+
 /* ─── Main Page ─── */
 
 export default function DocsPage() {
@@ -747,11 +1250,16 @@ export default function DocsPage() {
 
           <StatsCards t={t} />
           <ArchOverviewDiagram t={t} />
+          <ReferralTrackingFlow />
+          <ConversionPayoutFlow />
           <DataFlowDiagram t={t} />
           <AuthFlowDiagram t={t} />
+          <UserRolesSection />
           <PageStructure t={t} />
           <DatabaseModels t={t} />
           <SecurityPipeline t={t} />
+          <WebhookSystemSection />
+          <RevenueSplitCard />
         </TabsContent>
 
         <TabsContent value="system" className="space-y-4">
